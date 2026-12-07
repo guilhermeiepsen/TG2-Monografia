@@ -1,0 +1,114 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{newtxtext,newtxmath}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    >=Stealth,
+    % Estilos dos blocos principais
+    hwbox/.style={draw=black!75, thick, rounded corners=3pt, fill=gray!20, align=center, minimum width=4.8cm, minimum height=0.95cm},
+    xdpbox/.style={draw=blue!75!black, thick, rounded corners=3pt, fill=blue!10, align=center, minimum width=5.6cm, minimum height=1.15cm},
+    stackbox/.style={draw=green!60!black, thick, rounded corners=3pt, fill=green!10, align=center, minimum width=2.85cm, minimum height=0.95cm},
+    dropbox/.style={draw=red!75!black, thick, rounded corners=3pt, fill=red!10, align=center, minimum width=2.55cm, minimum height=0.95cm},
+    mapcyl/.style={
+        cylinder, shape border rotate=90, aspect=0.22,
+        draw=orange!80!black, thick, fill=orange!12,
+        align=center, minimum width=2.45cm, minimum height=1.05cm
+    },
+    daemonbox/.style={draw=purple!70!red, thick, dashed, rounded corners=5pt, fill=purple!6},
+    threadbox/.style={draw=purple!55!red, semithick, rounded corners=3pt, fill=white!85!purple, align=center, minimum width=2.55cm, minimum height=0.82cm},
+    tierlabel/.style={font=\rmfamily\small, text=black!65, align=left}
+]
+
+% Coordenadas horizontais principais
+\def\xmin{-7.5}
+\def\xmax{7.5}
+
+% --- CAMADAS DE FUNDO (Layers 1, 2 e 3) ---
+% Layer 3: Control Plane (User Space)
+\fill[purple!4] (\xmin, 4.45) rectangle (\xmax, 7.95);
+% Layer 2: Data Plane (Kernel Space)
+\fill[blue!4] (\xmin, -1.65) rectangle (\xmax, 4.45);
+% Layer 1: Hardware
+\fill[gray!8] (\xmin, -4.35) rectangle (\xmax, -1.65);
+
+% --- LINHAS DIVISÓRIAS DE FRONTEIRA ---
+% Fronteira Hardware / Kernel Space (Layer 1 -> Layer 2)
+\draw[dashed, thick, black!55] (\xmin, -1.65) -- (\xmax, -1.65);
+\node[anchor=south east, font=\rmfamily\scriptsize, text=black!75] at (\xmax - 11.35, -1.62) {Hardware / Kernel Space Boundary};
+
+% Fronteira Kernel Space / User Space (Layer 2 -> Layer 3) - posicionada limpa no meio do corredor
+\draw[solid, thick, black!65] (\xmin, 4.45) -- (\xmax, 4.45);
+\node[anchor=north east, font=\rmfamily\scriptsize, text=black!75] at (\xmax - 11.25, 4.93) {Kernel Space / User Space Boundary};
+
+% --- RÓTULOS DAS CAMADAS (ESQUERDA) ---
+\node[tierlabel, anchor=north west] at (\xmin + 0.2, 7.82) {\textbf{Layer 3}\\Control Plane};
+\node[tierlabel, anchor=north west] at (\xmin + 0.2, 4.32) {\textbf{Layer 2}\\Data Plane};
+\node[tierlabel, anchor=north west] at (\xmin + 0.2, -1.78) {\textbf{Layer 1}\\Hardware};
+
+% --- LAYER 1: HARDWARE ---
+\node[hwbox] (nic) at (0, -2.65) {\textbf{Network Interface Card (NIC)}\\{\scriptsize RX Driver Ring Buffer}};
+
+\draw[->, very thick, blue!75!black] (-1.15, -4.05) -- (-0.45, -3.15)
+    node[midway, left=4pt, font=\rmfamily\scriptsize, text=black, align=center] {Legitimate\\Users};
+\draw[->, very thick, red!75!black] (1.15, -4.05) -- (0.45, -3.15)
+    node[midway, right=4pt, font=\rmfamily\scriptsize, text=black, align=center] {Automated\\Bots};
+
+% --- LAYER 2: XDP HOOK E DECISÕES DE PACOTE ---
+\node[xdpbox] (xdp) at (0, 0) {\textbf{XDP Hook (\texttt{xdpraetor\_inspect})}\\{\scriptsize Native Driver Mode (\texttt{XDP\_FLAGS\_DRV\_MODE})}};
+\node[stackbox] (stack) at (-5.35, 0) {\textbf{Standard Linux}\\\textbf{Networking Stack}};
+\node[dropbox] (drop) at (5.25, 0) {\textbf{Packet Drop}\\{\scriptsize (Driver Level)}};
+
+% Seta DMA Transfer (NIC -> XDP)
+\draw[->, very thick, black!65] (nic.north) -- (xdp.south)
+    node[pos=0.68, right=4pt, font=\rmfamily\scriptsize, text=black] {DMA Transfer};
+
+% Setas de Veredito (XDP_PASS e XDP_DROP)
+\draw[->, very thick, green!55!black] (xdp.west) -- (stack.east)
+    node[midway, above=2pt, font=\ttfamily\scriptsize, text=green!45!black] {XDP\_PASS};
+\draw[->, very thick, red!75!black] (xdp.east) -- (drop.west)
+    node[midway, above=2pt, font=\ttfamily\scriptsize, text=red!65!black] {XDP\_DROP};
+
+% --- LAYER 2: MAPAS eBPF COMPARTILHADOS ---
+\node[mapcyl] (ringbuf) at (-3.8, 2.35) {\textbf{Ring Buffer}\\{\scriptsize \texttt{events} (\texttt{pkt\_event})}};
+\node[mapcyl] (lpm)     at (0,    2.35) {\textbf{LPM Trie Maps}\\{\scriptsize \texttt{allowlist} \& \texttt{blocklist}}};
+\node[mapcyl] (percpu)  at (3.8,  2.35) {\textbf{Per-CPU Maps}\\{\scriptsize \texttt{audit\_map} \& \texttt{dropped\_ips}}};
+
+% Setas XDP <-> Mapas
+\draw[->, dashed, thick, black!70] (xdp.north -| ringbuf.south) -- (ringbuf.south)
+    node[midway, left=3pt, font=\rmfamily\scriptsize, text=black] {Stream Events};
+\draw[<->, dashed, thick, black!70] (xdp.north) -- (lpm.south)
+    node[midway, right=3pt, font=\rmfamily\scriptsize, text=black, align=left] {Lookup /\\Atomic Stats};
+\draw[->, dashed, thick, black!70] (xdp.north -| percpu.south) -- (percpu.south)
+    node[midway, right=3pt, font=\rmfamily\scriptsize, text=black] {Lockless Counters};
+
+% --- LAYER 3: USER-SPACE CONTROL PLANE (xdpraetord) ---
+\node[daemonbox, minimum width=10.6cm, minimum height=1.95cm] (daemon) at (0, 6.32) {};
+\node[font=\rmfamily\footnotesize\bfseries, text=purple!70!black] at (0, 7.05)
+    {\texttt{xdpraetord} Multi-Threaded Daemon (C++17 / \texttt{libbpf})};
+
+% Sub-módulos internos do daemon
+\node[threadbox] (t_engine) at (-3.8, 6.02) {\textbf{Hybrid Engine}\\{\scriptsize L3--L7 Scoring}};
+\node[threadbox] (t_mgr)    at (0,    6.02) {\textbf{Rule Manager}\\{\scriptsize CIDR \& TTL Sync}};
+\node[threadbox] (t_audit)  at (3.8,  6.02) {\textbf{Audit \& CLI}\\{\scriptsize \texttt{.jsonl} \& Stats}};
+
+% Comunicações internas entre threads
+\draw[->, dashed, thick, purple!70!black] (t_engine.east) -- (t_mgr.west)
+    node[midway, above=2pt, font=\rmfamily\scriptsize, text=purple!70!black] {Thresholds};
+\draw[<->, dashed, thick, purple!70!black] (t_mgr.east) -- (t_audit.west)
+    node[midway, above=2pt, font=\rmfamily\scriptsize, text=purple!70!black, align=center] {Logs /\\Overrides};
+
+% --- SETAS DE COMUNICAÇÃO KERNEL <-> USER SPACE (ATRAVESSANDO A LINHA y=4.45) ---
+% Os rótulos ficam em pos=0.26 (abaixo da linha y=4.45), deixando a linha totalmente livre!
+\draw[->, dashed, thick, black!75] (ringbuf.north) -- (t_engine.south)
+    node[pos=0.26, right=3pt, font=\ttfamily\scriptsize, text=black] {ring\_buffer\_poll()};
+
+\draw[<->, dashed, thick, black!75] (lpm.north) -- (t_mgr.south)
+    node[pos=0.26, right=4pt, font=\rmfamily\scriptsize, text=black, align=left] {Update Rules /\\Read \texttt{block\_stats}};
+
+\draw[->, dashed, thick, black!75] (percpu.north) -- (t_audit.south)
+    node[pos=0.26, right=4pt, font=\rmfamily\scriptsize, text=black, align=left] {1s Snapshots /\\On-Demand Stats};
+
+\end{tikzpicture}
+\end{document}

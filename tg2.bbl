@@ -1,0 +1,322 @@
+\providecommand{\abntreprintinfo}[1]{%
+ \citeonline{#1}}
+\setlength{\labelsep}{0pt}\begin{thebibliography}{}
+\providecommand{\abntrefinfo}[3]{}
+\providecommand{\abntbstabout}[1]{}
+\abntbstabout{v-1.9.7 }
+
+\bibitem[Abranches et al. 2021]{abranches2021}
+\abntrefinfo{Abranches et al.}{ABRANCHES et al.}{2021}
+{ABRANCHES, M. et al. Efficient network monitoring applications in the kernel
+  with {eBPF} and {XDP}. In:  \textbf{2021 IEEE Symposium on Computers and
+  Communications (ISCC)}. [S.l.]: IEEE, 2021.}
+
+\bibitem[Barroso, H\"{o}lzle e Ranganathan 2018]{barroso2018datacenter}
+\abntrefinfo{Barroso, H\"{o}lzle e Ranganathan}{BARROSO; H\"{o}LZLE;
+  RANGANATHAN}{2018}
+{BARROSO, L.~A.; H\"{o}LZLE, U.; RANGANATHAN, P. \textbf{The Datacenter as a
+  Computer: Designing Warehouse-Scale Machines}. 3. ed. [S.l.]: Morgan \&
+  Claypool Publishers, 2018.}
+
+\bibitem[Bertin 2017]{bertin2017xdp}
+\abntrefinfo{Bertin}{BERTIN}{2017}
+{BERTIN, G. {XDP} in practice: Integrating {XDP} into our {DDoS} mitigation
+  pipeline. In:  \textbf{Proceedings of Netdev 2.1, The Technical Conference on
+  Linux Networking}. [S.l.: s.n.], 2017. p.~1--5.}
+
+\bibitem[Bertinatto et al. 2024]{bertinatto2024}
+\abntrefinfo{Bertinatto et al.}{BERTINATTO et al.}{2024}
+{BERTINATTO, F.~J. et al. {eBPF}-based approach to tracing system calls and
+  predicting privilege escalation attacks. In:  \textbf{2024 IEEE Global
+  Communications Conference (GLOBECOM)}. [S.l.]: IEEE, 2024.}
+
+\bibitem[Cassagnes et al. 2023]{cassagnes2023}
+\abntrefinfo{Cassagnes et al.}{CASSAGNES et al.}{2023}
+{CASSAGNES, C. et al. The use of ebpf for network security: A survey.
+\textbf{IEEE Communications Surveys \& Tutorials}, IEEE, 2023.}
+
+\bibitem[Chaignon et al. 2020]{chaignon2020oko}
+\abntrefinfo{Chaignon et al.}{CHAIGNON et al.}{2020}
+{CHAIGNON, P. et al. Oko: Extending {Open vSwitch} with stateful filters. In:
+  \textbf{Proceedings of the Symposium on SDN Research (SOSR)}. [S.l.]: ACM,
+  2020. p. 13--24.}
+
+\bibitem[Chen, Kong e Wei 2024]{chen2024}
+\abntrefinfo{Chen, Kong e Wei}{CHEN; KONG; WEI}{2024}
+{CHEN, Z.; KONG, H.; WEI, G. Efficient ddos detection and mitigation in cloud
+  data centers using ebpf and xdp. In:  \textbf{Proceedings of the IEEE 23rd
+  International Conference on Trust, Security and Privacy in Computing and
+  Communications (TrustCom)}. [S.l.]: IEEE, 2024.}
+
+\bibitem[{Cisco Systems} 2020]{cisco2020}
+\abntrefinfo{{Cisco Systems}}{{Cisco Systems}}{2020}
+{{Cisco Systems}. \textbf{Cisco Annual Internet Report (2018--2023) White
+  Paper}.
+San Jose, CA, USA, 2020.}
+
+\bibitem[{Cloudflare} 2024]{cloudflare2024}
+\abntrefinfo{{Cloudflare}}{{Cloudflare}}{2024}
+{{Cloudflare}. \textbf{2024 State of Application Security Report}.
+[S.l.], 2024. Dispon{\'\i}vel em:
+  \url{https://www.cloudflare.com/lp/application-security-report/}.}
+
+\bibitem[Degermark et al. 1997]{degermark1997lpm}
+\abntrefinfo{Degermark et al.}{DEGERMARK et al.}{1997}
+{DEGERMARK, M. et al. Small forwarding tables for fast routing lookups. In:
+  \textbf{Proceedings of the ACM SIGCOMM '97 Conference on Applications,
+  Technologies, Architectures, and Protocols for Computer Communication}.
+  [S.l.: s.n.], 1997. p. 3--14.}
+
+\bibitem[Doran e Gokhale 2011]{doran2011web}
+\abntrefinfo{Doran e Gokhale}{DORAN; GOKHALE}{2011}
+{DORAN, D.; GOKHALE, S.~S. Web robot detection techniques: Overview and
+  limitations.
+\textbf{Data Mining and Knowledge Discovery}, v.~22, n.~1--2, p. 183--210,
+  2011.}
+
+\bibitem[Einsfeldt e Schaeffer-Filho 2025]{einsfeldt2025netfeaturextract}
+\abntrefinfo{Einsfeldt e Schaeffer-Filho}{EINSFELDT; SCHAEFFER-FILHO}{2025a}
+{EINSFELDT, G. H.~E.; SCHAEFFER-FILHO, A.~E. {NetFeatureXtract}: Efficient
+  traffic feature extraction using {eBPF}. In:  \textbf{Proceedings of the 39th
+  International Conference on Advanced Information Networking and Applications
+  (AINA)}. [S.l.]: Springer, 2025. p. 48--59.}
+
+\bibitem[Einsfeldt e Schaeffer-Filho 2025]{einsfeldt2025xfast}
+\abntrefinfo{Einsfeldt e Schaeffer-Filho}{EINSFELDT; SCHAEFFER-FILHO}{2025b}
+{EINSFELDT, G. H.~E.; SCHAEFFER-FILHO, A.~E. {XFAST}: Efficient feature
+  selection for high-performance network traffic analysis using {eBPF/XDP} and
+  genetic algorithms. In:  \textbf{2025 21st International Conference on
+  Network and Service Management (CNSM)}. [S.l.]: IFIP/IEEE, 2025. p.~1--9.}
+
+\bibitem[Emmerich et al. 2015]{emmerich2015}
+\abntrefinfo{Emmerich et al.}{EMMERICH et al.}{2015}
+{EMMERICH, P. et al. {MoonGen}: A scriptable high-speed packet generator. In:
+  \textbf{Proceedings of the 2015 ACM Internet Measurement Conference (IMC)}.
+  [S.l.]: ACM, 2015.}
+
+\bibitem[{Fastly, Inc.} 2025]{fastly2025}
+\abntrefinfo{{Fastly, Inc.}}{{Fastly, Inc.}}{2025}
+{{Fastly, Inc.} \textbf{Q2 2025 Threat Insights Report: The Impact of {AI} Bots
+  on Web Traffic}.
+[S.l.], 2025.}
+
+\bibitem[Fuller et al. 1993]{fuller1993cidr}
+\abntrefinfo{Fuller et al.}{FULLER et al.}{1993}
+{FULLER, V. et al. \textbf{Classless Inter-Domain Routing ({CIDR}): an Address
+  Assignment and Aggregation Strategy}. 1993. RFC 1519, Internet Engineering
+  Task Force (IETF).}
+
+\bibitem[Ghimire et al. 2025]{ghimire2025}
+\abntrefinfo{Ghimire et al.}{GHIMIRE et al.}{2025}
+{GHIMIRE, S. et al. {eBPF-PATROL}: Protective agent for threat recognition and
+  overreach limitation using {eBPF} in containerized and virtualized
+  environments.
+\textbf{arXiv preprint arXiv:2511.18155}, 2025.}
+
+\bibitem[Gonzalez e Horowitz 1996]{gonzalez1996edp}
+\abntrefinfo{Gonzalez e Horowitz}{GONZALEZ; HOROWITZ}{1996}
+{GONZALEZ, R.; HOROWITZ, M. Energy dissipation in general purpose
+  microprocessors.
+\textbf{IEEE Journal of Solid-State Circuits}, v.~31, n.~9, p. 1277--1284,
+  1996.}
+
+\bibitem[Gregg 2019]{gregg2019}
+\abntrefinfo{Gregg}{GREGG}{2019}
+{GREGG, B. \textbf{BPF Performance Tools}. Boston, MA: Addison-Wesley
+  Professional, 2019.}
+
+\bibitem[Guan 2026]{guan2026}
+\abntrefinfo{Guan}{GUAN}{2026}
+{GUAN, B. Designing scalable rate limiting systems: Algorithms, architecture,
+  and distributed solutions.
+\textbf{arXiv preprint arXiv:2602.11741}, 2026.}
+
+\bibitem[Hemmatpour, Zheng e Zilberman 2024]{hemmatpour2024ecommerce}
+\abntrefinfo{Hemmatpour, Zheng e Zilberman}{HEMMATPOUR; ZHENG; ZILBERMAN}{2024}
+{HEMMATPOUR, M.; ZHENG, C.; ZILBERMAN, N. E-commerce bot traffic: In-network
+  impact, detection, and mitigation. In:  \textbf{2024 27th Conference on
+  Innovation in Clouds, Internet and Networks (ICIN)}. [S.l.]: IEEE, 2024. p.
+  136--143.}
+
+\bibitem[Hohlfeld et al. 2019]{hohlfeld2019}
+\abntrefinfo{Hohlfeld et al.}{HOHLFELD et al.}{2019}
+{HOHLFELD, O. et al. Demystifying the performance of {XDP BPF}. In:
+  \textbf{2019 IEEE Conference on Network Softwarization (NetSoft)}. [S.l.]:
+  IEEE, 2019.}
+
+\bibitem[H{\o}iland-J{\o}rgensen et al. 2018]{hoiland2018}
+\abntrefinfo{H{\o}iland-J{\o}rgensen et al.}{H{\O}ILAND-J{\O}RGENSEN et
+  al.}{2018}
+{H{\O}ILAND-J{\O}RGENSEN, T. et al. The express data path: fast programmable
+  packet processing in the operating system kernel. In:  \textbf{Proceedings of
+  the 14th International Conference on Emerging Networking Experiments and
+  Technologies (CoNEXT '18)}. [S.l.]: Association for Computing Machinery,
+  2018. p. 54--66.}
+
+\bibitem[{Imperva} 2024]{imperva2024}
+\abntrefinfo{{Imperva}}{{Imperva}}{2024}
+{{Imperva}. \textbf{Imperva Bad Bot Report 2024: The Impact of Bots on the
+  Global Economy}.
+[S.l.], 2024.}
+
+\bibitem[Jazi et al. 2017]{jazi2017}
+\abntrefinfo{Jazi et al.}{JAZI et al.}{2017}
+{JAZI, H.~H. et al. Detecting {HTTP}-based application layer {DoS} attacks on
+  web servers in the era of cloud computing.
+\textbf{IEEE Transactions on Services Computing}, IEEE, v.~10, n.~2, p.
+  414--427, 2017.}
+
+\bibitem[Koster et al. 2022]{koster2022rfc9309}
+\abntrefinfo{Koster et al.}{KOSTER et al.}{2022}
+{KOSTER, M. et al. \textbf{Robots Exclusion Protocol}. 2022. RFC 9309, Internet
+  Engineering Task Force (IETF).}
+
+\bibitem[Lagopoulos, Tsoumakas e Papadopoulos 2018]{lagopoulos2018web}
+\abntrefinfo{Lagopoulos, Tsoumakas e Papadopoulos}{LAGOPOULOS; TSOUMAKAS;
+  PAPADOPOULOS}{2018}
+{LAGOPOULOS, A.; TSOUMAKAS, G.; PAPADOPOULOS, G. Web robot detection: A
+  semantic approach.
+\textbf{IEEE/WIC/ACM International Conference on Web Intelligence (WI)}, p.
+  368--374, 2018.}
+
+\bibitem[Lohn e Musser 2022]{lohn2022}
+\abntrefinfo{Lohn e Musser}{LOHN; MUSSER}{2022}
+{LOHN, A.; MUSSER, M. Ai and compute: How much longer can computing power drive
+  artificial intelligence progress?
+\textbf{Center for Security and Emerging Technology}, 2022.}
+
+\bibitem[Lyu et al. 2025]{lyu2025}
+\abntrefinfo{Lyu et al.}{LYU et al.}{2025}
+{LYU, N. et al. Multi-objective adaptive rate limiting in microservices using
+  deep reinforcement learning.
+\textbf{arXiv preprint arXiv:2511.03279}, 2025.}
+
+\bibitem[Magnani, Risso e Siracusa 2022]{magnani2022adaptive}
+\abntrefinfo{Magnani, Risso e Siracusa}{MAGNANI; RISSO; SIRACUSA}{2022}
+{MAGNANI, S.; RISSO, F.; SIRACUSA, D. A control plane enabling automated and
+  fully adaptive network traffic monitoring with {eBPF}.
+\textbf{IEEE Access}, v.~10, p. 90778--90791, 2022.}
+
+\bibitem[Marinos, Watson e Handley 2014]{marinos2014}
+\abntrefinfo{Marinos, Watson e Handley}{MARINOS; WATSON; HANDLEY}{2014}
+{MARINOS, I.; WATSON, R. N.~M.; HANDLEY, M. Network stack specialization for
+  performance. In:  \textbf{ACM SIGCOMM Computer Communication Review}. [S.l.]:
+  ACM, 2014. v.~44, p. 275--286.}
+
+\bibitem[McCanne e Jacobson 1993]{mccanne1993}
+\abntrefinfo{McCanne e Jacobson}{MCCANNE; JACOBSON}{1993}
+{MCCANNE, S.; JACOBSON, V. The bsd packet filter: A new architecture for
+  user-level packet capture. In:  \textbf{Proceedings of the USENIX Winter 1993
+  Conference}. [S.l.]: USENIX Association, 1993.}
+
+\bibitem[Miano et al. 2018]{miano2018}
+\abntrefinfo{Miano et al.}{MIANO et al.}{2018}
+{MIANO, S. et al. Creating complex network services with ebpf: Experience and
+  lessons learned. In:  \textbf{2018 IEEE 19th International Conference on High
+  Performance Switching and Routing (HPSR)}. [S.l.]: IEEE, 2018. p.~1--8.}
+
+\bibitem[Miano et al. 2022]{miano2022iptables}
+\abntrefinfo{Miano et al.}{MIANO et al.}{2022}
+{MIANO, S. et al. Securing {Linux} with a faster and scalable {Iptables}.
+\textbf{ACM SIGCOMM Computer Communication Review}, ACM, v.~52, n.~3, p. 2--17,
+  2022.}
+
+\bibitem[Parola et al. 2023]{parola2023}
+\abntrefinfo{Parola et al.}{PAROLA et al.}{2023}
+{PAROLA, F. et al. Comparing user space and in-kernel packet processing for
+  edge data centers.
+\textbf{ACM SIGCOMM Computer Communication Review}, ACM, v.~53, n.~1, p.
+  14--29, 2023.}
+
+\bibitem[Raghavan et al. 2007]{raghavan2007cloud}
+\abntrefinfo{Raghavan et al.}{RAGHAVAN et al.}{2007}
+{RAGHAVAN, B. et al. Cloud control with distributed rate limiting.
+\textbf{ACM SIGCOMM Computer Communication Review}, ACM, v.~37, n.~4, p.
+  337--348, 2007.}
+
+\bibitem[Ranjan et al. 2009]{ranjan2009}
+\abntrefinfo{Ranjan et al.}{RANJAN et al.}{2009}
+{RANJAN, S. et al. {DDoS-shield}: {DDoS}-resilient scheduling to counter
+  application layer attacks.
+\textbf{IEEE/ACM Transactions on Networking}, IEEE, v.~17, n.~1, p. 26--39,
+  2009.}
+
+\bibitem[Rice 2023]{rice2023ebpf}
+\abntrefinfo{Rice}{RICE}{2023}
+{RICE, L. \textbf{Learning {eBPF}: Programming the {Linux} Kernel for Enhanced
+  Observability, Networking, and Security}. [S.l.]: O'Reilly Media, 2023.}
+
+\bibitem[Rosen 2014]{rosen2014linux}
+\abntrefinfo{Rosen}{ROSEN}{2014}
+{ROSEN, R. \textbf{Linux Kernel Networking: Implementation and Theory}. New
+  York, NY: Apress, 2014.}
+
+\bibitem[Scholz et al. 2018]{scholz2018xdp}
+\abntrefinfo{Scholz et al.}{SCHOLZ et al.}{2018}
+{SCHOLZ, D. et al. Performance implications of packet filtering with linux
+  ebpf. In:  IEEE. \textbf{2018 30th International Teletraffic Congress (ITC
+  30)}. [S.l.], 2018. v.~1, p. 209--217.}
+
+\bibitem[Sekar, Kimm e Aich 2024]{sekar2024}
+\abntrefinfo{Sekar, Kimm e Aich}{SEKAR; KIMM; AICH}{2024}
+{SEKAR, R.; KIMM, H.; AICH, R. eaudit: A fast, scalable and deployable audit
+  data collection system. In:  \textbf{2024 IEEE Symposium on Security and
+  Privacy (SP)}. [S.l.]: IEEE, 2024. p. 3571--3589.}
+
+\bibitem[Singh e Afzal 2024]{singh2024effective}
+\abntrefinfo{Singh e Afzal}{SINGH; AFZAL}{2024}
+{SINGH, D.; AFZAL, J. Effective bot management strategies for web applications.
+  In:  \textbf{2024 International Conference on Intelligent Systems and
+  Organizational Information Research (ISOIRS)}. [S.l.]: IEEE, 2024.}
+
+\bibitem[Tanenbaum e Wetherall 2011]{tanenbaum2011}
+\abntrefinfo{Tanenbaum e Wetherall}{TANENBAUM; WETHERALL}{2011}
+{TANENBAUM, A.~S.; WETHERALL, D.~J. \textbf{Computer Networks}. 5th. ed.
+  [S.l.]: Prentice Hall Press, 2011.}
+
+\bibitem[{The Linux Kernel Developers} 2026]{linux_bpf_maps}
+\abntrefinfo{{The Linux Kernel Developers}}{{The Linux Kernel
+  Developers}}{2026}
+{{The Linux Kernel Developers}. \textbf{{eBPF} Maps --- {The Linux Kernel}
+  Documentation}. 2026. \url{https://docs.kernel.org/bpf/maps.html}.
+Accessed: 2026-11-24.}
+
+\bibitem[Turner 1986]{turner1986}
+\abntrefinfo{Turner}{TURNER}{1986}
+{TURNER, J.~S. New directions in communications (or which way to the
+  information age?).
+\textbf{IEEE Communications Magazine}, IEEE, v.~24, n.~10, p. 8--15, 1986.}
+
+\bibitem[Vieira et al. 2020]{vieira2020}
+\abntrefinfo{Vieira et al.}{VIEIRA et al.}{2020}
+{VIEIRA, M. A.~M. et al. Fast packet processing with ebpf and xdp: Concepts,
+  code, challenges, and applications.
+\textbf{ACM Computing Surveys (CSUR)}, ACM, v.~53, n.~1, p. 1--36, 2020.}
+
+\bibitem[Wainwright e Kettani 2019]{wainwright2019botnet}
+\abntrefinfo{Wainwright e Kettani}{WAINWRIGHT; KETTANI}{2019}
+{WAINWRIGHT, P.; KETTANI, H. An analysis of botnet models. In:
+  \textbf{Proceedings of the 2019 3rd International Conference on Compute and
+  Data Analysis (ICCDA)}. [S.l.]: ACM, 2019. p. 116--121.}
+
+\bibitem[Westphal 2016]{westphal2016nftables}
+\abntrefinfo{Westphal}{WESTPHAL}{2016}
+{WESTPHAL, F. The state of {Netfilter} and {nftables}. In:  \textbf{Proceedings
+  of Netdev 1.1, The Technical Conference on Linux Networking}. [S.l.: s.n.],
+  2016.}
+
+\bibitem[Xie e Yu 2009]{xie2009}
+\abntrefinfo{Xie e Yu}{XIE; YU}{2009}
+{XIE, Y.; YU, S.-Z. Monitoring the application-layer ddos attacks for popular
+  websites.
+\textbf{IEEE/ACM Transactions on Networking}, IEEE, v.~17, n.~1, p. 15--25,
+  2009.}
+
+\bibitem[Zhang et al. 2024]{zhang2024realtime}
+\abntrefinfo{Zhang et al.}{ZHANG et al.}{2024}
+{ZHANG, J. et al. Real-time intrusion detection and prevention with neural
+  network in kernel using {eBPF}. In:  \textbf{2024 54th Annual IEEE/IFIP
+  International Conference on Dependable Systems and Networks (DSN)}. [S.l.]:
+  IEEE, 2024. p. 416--428.}
+
+\end{thebibliography}

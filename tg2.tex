@@ -1,0 +1,1153 @@
+%==============================================================================
+% infufrgs-example.tex — Complete usage example for the infufrgs class
+%
+% This file is hereby placed in the public domain.
+%
+% Compile sequence:
+%   pdflatex infufrgs-example
+%   bibtex   infufrgs-example
+%   pdflatex infufrgs-example
+%   pdflatex infufrgs-example
+%==============================================================================
+
+% Select program (ppgc, pgmicro, cic, ecp, ppgl) and document type
+% (diss/mestrado, tese/doutorado, tc/dipl, ti, rp, espec, pep, prop-tese,
+%  plano-doutorado).  Add `english' for English-language documents.
+%
+% Bibliography management:
+%   * Default / abntex2cite: uses BibTeX with abntex2-alf.bst
+%   * Option `biblatex': uses modern biblatex + biber with style=abnt (recommended)
+%     \documentclass[ppgc,diss,english,biblatex]{infufrgs}
+%     \addbibresource{infufrgs-example.bib}
+\documentclass[ecp,tc,english]{infufrgs}
+
+% When using biblatex, specify the bibliography resource in the preamble:
+%\addbibresource{infufrgs-example.bib}
+
+% If using pdfLaTeX, declare the input encoding (UTF-8 is recommended).
+% Not needed with XeLaTeX or LuaLaTeX.
+\usepackage[utf8]{inputenc}
+
+% For figure inclusion
+\usepackage{graphicx}
+
+\usepackage{tikz}
+
+\usepackage{multirow}
+
+\usepackage{url}
+
+\usepackage{booktabs}
+
+\usepackage{array}
+
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\emergencystretch=1.5em
+\widowpenalty=10000
+\clubpenalty=10000
+
+% Optionally load math packages
+% \usepackage{amsmath}
+
+%------------------------------------------------------------------------------
+% Document metadata
+%------------------------------------------------------------------------------
+\title{Development of a Low-Overhead Network Auditing System with Focus on Automated Traffic Mitigation on Linux Servers Using eBPF and XDP}
+\translatedtitle{Desenvolvimento de um Sistema de Auditoria de Rede de Baixo Overhead com Foco na Mitiga\c{c}\~{a}o Automatizada de Tr\'{a}fego em Servidores Linux Utilizando eBPF e XDP}
+
+% Author: \author{Surname}{First Name(s)}
+\author{Iepsen}{Guilherme Hax}
+% Multiple authors are supported:
+%\author{Flaumann}{Frida Gutenberg}
+
+% Advisor (title is optional): \advisor[Title]{Surname}{First Name(s)}
+\advisor[Prof.~Dr.]{Schaeffer Filho}{Alberto Egon}
+% Co-advisor is optional:
+%\coadvisor[Prof.~Dr.]{Knuth}{Donald Ervin}
+
+% Date of the defence.  Defaults to the current month and year if omitted.
+%\date{maio}{2001}
+
+% Location of the defence.  Defaults to Porto Alegre, RS.
+%\location{Itaquaquecetuba}{SP}
+
+%------------------------------------------------------------------------------
+% Keywords — use Title Case; up to 10 keywords per language
+%------------------------------------------------------------------------------
+\keyword{eBPF}
+\keyword{XDP}
+\keyword{Network Auditing}
+\keyword{Traffic Mitigation}
+\keyword{Rate Limiting}
+\keyword{Linux Kernel}
+
+\translatedkeyword{eBPF}
+\translatedkeyword{XDP}
+\translatedkeyword{Auditoria de Rede}
+\translatedkeyword{Mitiga\c{c}\~{a}o de Tr\'{a}fego}
+\translatedkeyword{Limita\c{c}\~{a}o de Taxa}
+\translatedkeyword{Kernel Linux}
+
+
+
+%------------------------------------------------------------------------------
+% Nominata — override individual fields if the bundled defaults are stale.
+% Example:
+%   \renewcommand{\nominataReit}{Prof\textsuperscript{a}.~Nome Sobrenome}
+%   \renewcommand{\nominataReitname}{Reitora}
+%------------------------------------------------------------------------------
+
+%==============================================================================
+\begin{document}
+%==============================================================================
+
+% Title page + CIP (or nominata page)
+\maketitle
+
+%------------------------------------------------------------------------------
+% Optional front matter
+%------------------------------------------------------------------------------
+\begin{dedicatoria}
+  À minha família.
+\end{dedicatoria}
+
+\begin{agradecimentos}
+  Agradeço a todos que contribuíram para a realização deste trabalho.
+\end{agradecimentos}
+
+%------------------------------------------------------------------------------
+% Abstract in the primary language
+%------------------------------------------------------------------------------
+\begin{abstract}
+  Traditional network auditing and monitoring frameworks in Linux introduce severe performance penalties due to heavyweight data structures and continuous context switching. To address this bottleneck, this work proposes XDPraetor, a low-overhead network auditing system that leverages eBPF and the eXpress Data Path (XDP) to extract continuous telemetry directly at the hardware-software boundary. The architecture features an in-kernel Data Plane for lockless passive monitoring, fast-path flow bypassing, and driver-level packet filtering, paired with a dynamic user-space Control Plane implemented in C++. As a concrete mitigation test case integrated into the auditing infrastructure, the system combines stateful volumetric rate-limiting strategies, lightweight Layer-7 HTTP behavioral inspection, and subnet prefix aggregation to isolate automated bot traffic. XDPraetor is evaluated using production web server traces from the UFRGS LUME repository and continuous burst workloads against traditional kernel filters (iptables and nftables), achieving up to 99.54\% precision and 98.29\% F1-score with zero verified search-engine crawler collateral, while sustaining over 372~kpps under active mitigation at an amortized cost of 0.71 to 1.24~$\mu$s per packet over unfiltered processing.
+\end{abstract}
+
+%------------------------------------------------------------------------------
+% Abstract in the second language (translatedabstract)
+%------------------------------------------------------------------------------
+\begin{translatedabstract}
+  Frameworks tradicionais de auditoria e monitoramento de rede no Linux impõem severas penalidades de desempenho devido ao uso de estruturas de dados pesadas e constantes trocas de contexto. Para solucionar este gargalo, este trabalho propõe o XDPraetor, um sistema de auditoria de rede de baixo overhead que utiliza eBPF e o eXpress Data Path (XDP) para extrair telemetria contínua diretamente na fronteira hardware-software. A arquitetura conta com um Data Plane no kernel para monitoramento passivo sem bloqueios, desvio rápido (fast-path) de fluxos legítimos e filtragem em nível de driver, pareado a um Control Plane dinâmico em espaço de usuário desenvolvido em C++. Como caso de teste concreto de mitigação integrado à infraestrutura de auditoria, o sistema combina estratégias de rate-limiting volumétrico com estado, inspeção comportamental leve de requisições HTTP na Camada 7 e agregação por prefixos de sub-rede para isolar tráfego automatizado de bots. O XDPraetor é avaliado por meio de traces reais de produção do repositório LUME da UFRGS e cargas em rajada contínua frente aos filtros tradicionais do kernel (iptables e nftables), alcançando até 99,54\% de precisão e 98,29\% de F1-score sem bloquear rastreadores legítimos verificados, sustentando vazão superior a 372~kpps sob mitigação ativa com custo amortizado de 0,71 a 1,24~$\mu$s por pacote em relação ao processamento sem filtro.
+\end{translatedabstract}
+
+%------------------------------------------------------------------------------
+% Lists
+%------------------------------------------------------------------------------
+\tableofcontents
+
+\listoffigures
+
+\listoftables
+
+% Optional: list of abbreviations
+\begin{listofabbrv}{SoftIRQ}
+  \item[ABI]     Application Binary Interface
+  \item[API]     Application Programming Interface
+  \item[ASN]     Autonomous System Number
+  \item[BoSC]    Bag of System Calls
+  \item[BPF]     Berkeley Packet Filter
+  \item[BTF]     BPF Type Format
+  \item[CIDR]    Classless Inter-Domain Routing
+  \item[CLI]     Command-Line Interface
+  \item[CPU]     Central Processing Unit
+  \item[DDoS]    Distributed Denial of Service
+  \item[DMA]     Direct Memory Access
+  \item[DPDK]    Data Plane Development Kit
+  \item[eBPF]    Extended Berkeley Packet Filter
+  \item[EDP]     Energy-Delay Product
+  \item[HTTP]    Hypertext Transfer Protocol
+  \item[IP]      Internet Protocol
+  \item[ISR]     Interrupt Service Routine
+  \item[JIT]     Just-In-Time
+  \item[LLM]     Large Language Model
+  \item[LPM]     Longest Prefix Match
+  \item[LRU]     Least Recently Used
+  \item[ML]      Machine Learning
+  \item[NAPI]    New API (Linux Networking)
+  \item[NIC]     Network Interface Card
+  \item[RISC]    Reduced Instruction Set Computer
+  \item[SoftIRQ] Software Interrupt Request
+  \item[TC]      Traffic Control
+  \item[TCP]     Transmission Control Protocol
+  \item[UDP]     User Datagram Protocol
+  \item[VM]      Virtual Machine
+  \item[XDP]     eXpress Data Path
+\end{listofabbrv}
+
+% Optional: list of symbols
+% \begin{listofsymbols}{$\alpha$}
+%   \item[$\alpha$] Alpha coefficient
+% \end{listofsymbols}
+
+%==============================================================================
+% Text body
+%==============================================================================
+
+\chapter{Introduction}
+\label{chap:introduction}
+
+\section{Contextualization}
+\enlargethispage{\baselineskip}
+
+Modern internet traffic continues to experience sustained exponential growth \cite{cisco2020}, driving an unprecedented demand for computational throughput, low-latency packet processing, and energy efficiency across cloud data centers and institutional hosting infrastructures \cite{lohn2022}. Alongside legitimate user growth, public web applications and digital repositories are increasingly targeted by aggressive automated bots that disrupt normal operations and degrade service availability \cite{xie2009, cloudflare2024, imperva2024}. Unlike traditional volumetric Distributed Denial of Service (DDoS) attacks that aim to saturate physical link bandwidth with malformed or unrequested traffic, modern automated scripts generate massive volumes of syntactically valid application-layer requests, explicitly exhausting server-side computational resources such as Central Processing Unit (CPU) cycles, memory buffers, and database connection pools \cite{ranjan2009}.
+
+Recently, this resource exhaustion phenomenon has been severely amplified by the widespread proliferation of Large Language Models (LLMs) and generative artificial intelligence platforms. High-frequency AI crawlers and automated scraping pipelines continuously traverse digital repositories, academic archives, and web portals at massive scale to harvest training datasets and retrieve real-time information, imposing unprecedented operational loads on hosting servers \cite{fastly2025}. Unlike well-behaved search engine indexers that respect Robots Exclusion Protocol directives and identify themselves transparently \cite{koster2022rfc9309}, aggressive scrapers frequently mask their behavior using forged user-agent strings and distributed cloud infrastructure \cite{imperva2024, fastly2025}.
+
+To ensure the continuous availability of legitimate services and maintain predictable operational costs under these conditions, network auditing and access control systems play a critical role by faithfully recording network activity and mitigating anomalous data flows. However, isolating and neutralizing evasive automated traffic in real time remains a significant engineering challenge. Modern scraping architectures utilize sophisticated evasion tactics---such as rapid source Internet Protocol (IP) rotation across cloud provider subnets and low-rate distributed requests---that render traditional static firewall filtering mechanisms largely ineffective \cite{jazi2017}.
+
+\section{Motivation}
+
+While accurate traffic auditing and adaptive rate-limiting are essential for protecting public-facing Linux servers, the mechanisms traditionally employed to perform packet inspection introduce severe systemic bottlenecks \cite{cassagnes2023}. Standard Linux security and monitoring tools---such as Netfilter-based firewalls (\texttt{iptables} and \texttt{nftables}) or user-space packet capture daemons---operate only after an incoming frame has traversed the lower layers of the operating system kernel.
+
+A critical source of this computational penalty is the dynamic allocation and initialization of heavyweight kernel metadata structures, specifically the socket buffer (\texttt{sk\_buff}), for every single packet arriving at the Network Interface Card (NIC) \cite{abranches2021}. Under high-frequency bot assaults, the kernel spends a substantial fraction of its available CPU cycles allocating memory, parsing protocol headers across multiple network layers, updating connection tracking tables, and performing context switches across the kernel-user space boundary. Consequently, conventional auditing and filtering frameworks often become performance bottlenecks themselves, amplifying the resource exhaustion caused by automated scrapers \cite{miano2022iptables} and degrading both the latency and energy efficiency---measured via the Energy-Delay Product (EDP)---of the host server \cite{barroso2018datacenter}.
+
+To overcome these architectural limitations and achieve resource- and energy-efficient packet processing, the Extended Berkeley Packet Filter (eBPF) ecosystem, specifically paired with the eXpress Data Path (XDP) hook, has emerged as a transformative paradigm \cite{hoiland2018}. By enabling verifiable, Just-In-Time (JIT) compiled programs to execute directly inside the NIC driver immediately after Direct Memory Access (DMA) transfer, XDP allows packets to be inspected, audited, and discarded before costly kernel data structures are allocated. Coupling this ultra-fast kernel Data Plane---equipped with an in-kernel fast-path for verified legitimate flows---with an asynchronous user-space Control Plane capable of stateful rate policing and lightweight Layer-7 (L7) HTTP behavioral analysis offers a promising path toward neutralizing both high-frequency and low-and-slow distributed bots at near-hardware speeds while preserving server CPU cycles for legitimate users.
+
+\section{Objectives}
+
+The primary objective of this thesis is to design, implement, and empirically evaluate \textbf{XDPraetor}, a low-overhead network auditing and access control system for Linux servers capable of continuously recording flow telemetry and dynamically mitigating both high-frequency and low-and-slow automated bot traffic using eBPF and XDP.
+
+To achieve this main goal, the research is structured around the following specific objectives:
+
+\begin{itemize}
+    \item \textbf{Design a decoupled Dual-Plane architecture:} Separate high-speed, lockless packet inspection, fast-path bypassing, and enforcement in kernel space (Data Plane) from stateful behavioral analytics and administrative management in user space (Control Plane), communicating via shared eBPF maps and Ring Buffers.
+    \item \textbf{Perform continuous telemetry extraction and persistent audit logging:} Collect per-CPU traffic counters and zero-copy packet flow metadata at the driver level, persisting structured audit trails in user space to ensure forensic traceability of network metrics and mitigation actions.
+    \item \textbf{Implement hybrid L7 behavioral scoring and multi-strategy traffic policing:} Combine lightweight HTTP header behavioral analysis in user space with a modular volumetric rate-limiting engine supporting multiple theoretical policing models---specifically Fixed Window Counter, Token Bucket, and Sliding Window Counter---to evaluate their trade-offs between burst tolerance, boundary accuracy, and state overhead.
+    \item \textbf{Support CIDR subnet aggregation and dynamic access control:} Integrate Longest Prefix Match (\texttt{LPM\_TRIE}) maps within the XDP Data Plane alongside an interactive Command-Line Interface (CLI) to enforce dynamic allowlists and blocklists at both individual host (\texttt{/32}) and cloud subnet (\texttt{/24}, \texttt{/16}) granularities.
+    \item \textbf{Validate mitigation efficacy and systemic efficiency:} Construct an isolated virtual network testbed and a temporal log-replay engine driven by real production access logs from the UFRGS LUME digital repository and synthetic burst workloads, measuring both classification and mitigation efficacy (Precision, Recall, F1-Score, False Positive Rate, and packet drop efficiency) and operational overhead (throughput, CPU softirq utilization, and Energy-Delay Product) against traditional Linux kernel filters (\texttt{iptables}/\texttt{nftables}).
+\end{itemize}
+
+\section{Thesis Organization}
+
+The remainder of this monograph is organized into five subsequent chapters:
+
+\begin{itemize}
+    \item \textbf{Chapter~\ref{chap:background} (Theoretical Foundation):} Presents the core technical concepts underpinning this work, including the packet processing pipeline and bottlenecks of the traditional Linux networking stack, the internal architecture of eBPF and its static verifier, the operational modes of XDP, the mathematical foundations of stateful rate-limiting algorithms, and CIDR prefix aggregation via \texttt{LPM\_TRIE} structures.
+    \item \textbf{Chapter~\ref{chap:related_work} (Related Work):} Reviews the state of the art in kernel-level packet filtering and eBPF-based security systems, contrasting traditional Netfilter tools, host-level system call auditors, and machine learning-driven XDP defenses to delineate the research gap addressed by XDPraetor.
+    \item \textbf{Chapter~\ref{chap:architecture} (The XDPraetor System):} Details the architectural design of XDPraetor, covering the binary memory contract, the in-kernel XDP inspection pipeline with \texttt{LRU\_HASH} fast-path bypassing, lockless per-CPU telemetry counters, the hybrid L3--L7 C++ Control Plane daemon, and the interactive CLI.
+    \item \textbf{Chapter~\ref{chap:evaluation} (Implementation and Experimental Validation):} Describes the low-level implementation details, the network namespace testbed, the LUME ground-truth labeling and log-replay pipeline, and the quantitative evaluation comparing XDPraetor's detection accuracy, policing strategies, and resource efficiency against legacy filtering tools.
+    \item \textbf{Chapter~\ref{chap:conclusion} (Conclusion):} Summarizes the main findings and architectural contributions of this research, discusses current limitations, and outlines directions for future work.
+\end{itemize}
+
+%==============================================================================
+\chapter{Theoretical Foundation}
+
+\label{chap:background}
+
+This chapter establishes the theoretical and architectural foundations required to understand the design decisions behind XDPraetor. First, Section~\ref{sec:linux_stack} examines the packet traversal path within the traditional Linux networking subsystem, identifying the memory allocation and context-switching bottlenecks that degrade server efficiency. Section~\ref{sec:ebpf_arch} details the Extended Berkeley Packet Filter (eBPF) virtual machine, its safety verification model, and its lockless shared memory maps. Section~\ref{sec:xdp} explores the eXpress Data Path (XDP) driver-level hook, its execution modes, and its packet verdict codes. Section~\ref{sec:bot_mitigation} characterizes automated web traffic and contrasts conventional reactive defenses with data-plane mitigation paradigms. Section~\ref{sec:policing} formalizes the mathematical models behind stateful traffic policing and rate-limiting algorithms. Finally, Section~\ref{sec:cidr_lpm} discusses IP address aggregation and Longest Prefix Match (\texttt{LPM\_TRIE}) data structures for mitigating distributed cloud scrapers.
+
+\section{The Linux Networking Subsystem and Performance Bottlenecks}
+\label{sec:linux_stack}
+
+The standard Linux kernel networking stack was architected under a general-purpose, ``one-size-fits-all'' design philosophy that prioritizes protocol completeness, hardware abstraction, and routing flexibility over raw packet-per-second throughput \cite{marinos2014}. While this modularity allows Linux to operate seamlessly across embedded devices, smartphones, and enterprise routers, it introduces substantial processing overhead when handling high-frequency traffic streams on modern high-speed interfaces.
+
+When an Ethernet frame arrives at a physical Network Interface Card (NIC), the hardware writes the raw packet payload directly into a pre-allocated ring buffer in kernel RAM using Direct Memory Access (DMA), bypassing the CPU during the physical transfer. Once the frame is placed in memory, the NIC asserts a hardware interrupt (IRQ) to notify the processor. To prevent interrupt storms from starving user-space applications under heavy network loads, modern Linux drivers employ the New API (NAPI) polling mechanism: the brief hardware Interrupt Service Routine (ISR) disables further NIC interrupts and schedules a deferred Software Interrupt Request (\texttt{NET\_RX\_SOFTIRQ}) to process incoming frames in batches \cite{emmerich2015}.
+
+During this SoftIRQ execution phase, the kernel must wrap each raw DMA buffer into a socket buffer, represented internally by \texttt{struct sk\_buff} \cite{abranches2021}. The \texttt{sk\_buff} is one of the largest and most complex metadata structures in the Linux kernel, spanning over 200 bytes of control fields, pointers to protocol headers, routing state, timestamps, and reference counters. Dynamically allocating and zeroing an \texttt{sk\_buff} for every incoming packet incurs significant CPU cache misses and memory management overhead, even if the packet is destined to be dropped moments later by a firewall rule \cite{scholz2018xdp}.
+
+Following \texttt{sk\_buff} initialization, the packet traverses a deep sequence of kernel subsystems \cite{rosen2014linux, hoiland2018}:
+\begin{enumerate}
+    \item \textbf{Ingress Traffic Control (\texttt{tc}):} Optional packet scheduling, classification, and policing hooks operating at the link layer.
+    \item \textbf{Netfilter Pre-Routing and Connection Tracking (\texttt{conntrack}):} Stateful inspection of layer-3 and layer-4 headers to associate packets with active network flows and evaluate firewall rules.
+    \item \textbf{IP Routing Subsystem:} Forwarding Information Base (FIB) lookups to determine whether the packet is destined for the local host or must be routed to another interface.
+    \item \textbf{Transport Layer Handlers (TCP/UDP):} Checksum validation, sequence number reordering, and socket queue insertion.
+    \item \textbf{System Call Boundary:} Copying payload data from kernel space into user-space application buffers (e.g., an Nginx worker process) via \texttt{read()} or \texttt{recvmsg()}, incurring context-switching penalties.
+\end{enumerate}
+
+Under sustained automated bot traffic or volumetric flooding, this deep traversal causes severe CPU saturation and elevated tail latency. From a systemic efficiency perspective, this degradation can be quantified using the Energy-Delay Product (EDP) \cite{gonzalez1996edp}, defined as:
+
+\begin{equation}
+    \text{EDP} = E \times D = (P_{\text{avg}} \cdot T_{\text{exec}}) \times D
+\end{equation}
+
+\noindent where $E$ represents the total energy consumed during the workload (the product of average power dissipation $P_{\text{avg}}$ and execution time $T_{\text{exec}}$) and $D$ denotes the processing delay or packet latency. Because higher EDP values mathematically indicate poorer computational and energy efficiency, eliminating unnecessary \texttt{sk\_buff} allocations and stack traversals is critical for scalable network auditing.
+
+\section{Extended Berkeley Packet Filter (eBPF) Architecture}
+\label{sec:ebpf_arch}
+
+The Extended Berkeley Packet Filter (eBPF) is an in-kernel virtual machine technology that enables developers to safely execute custom, event-driven programs inside the Linux kernel without modifying kernel source code or loading risky kernel modules \cite{vieira2020, cassagnes2023}. Evolved from the original BSD packet filter introduced by McCanne and Jacobson \cite{mccanne1993}, modern eBPF features a 64-bit register-based architecture inspired by Reduced Instruction Set Computer (RISC) processors, comprising eleven 64-bit registers (\texttt{R0}--\texttt{R10}), a program counter, and a fixed 512-byte execution stack.
+
+Unlike traditional monolithic kernel extensions, eBPF programs are strictly event-driven and attach to predefined kernel hook points, including \texttt{kprobes} (dynamic kernel function tracing), \texttt{uprobes} (user-space function tracing), static \texttt{tracepoints}, socket filters, and network driver hooks \cite{gregg2019}. To prevent arbitrary interference with kernel internals, eBPF programs cannot invoke general kernel functions directly; instead, they interact with operating system services exclusively through a curated set of stable \textit{BPF helper functions} exported by the kernel \cite{miano2018}.
+
+\subsection{Static Verification and JIT Compilation}
+
+Because an erroneous in-kernel program could crash the entire operating system or expose privileged memory, every eBPF program undergoes a rigorous two-stage loading pipeline via the \texttt{bpf()} system call:
+
+\begin{enumerate}
+    \item \textbf{The In-Kernel Verifier:} Before execution is permitted, the eBPF Verifier constructs a Directed Acyclic Graph (DAG) of all possible execution paths within the bytecode \cite{vieira2020}. It performs static symbolic execution to prove that the program always terminates (forbidding unbounded loops), never dereferences null pointers, never reads uninitialized stack variables, and never accesses memory outside proven packet or map boundaries (\textit{bounds checking}). Programs failing any safety invariant are immediately rejected.
+    \item \textbf{Just-In-Time (JIT) Compilation:} Once verified, the JIT compiler translates the generic eBPF bytecode directly into native host machine instructions (such as x86\_64 or ARM64), eliminating interpreter overhead and achieving execution speeds comparable to natively compiled C kernel code.
+\end{enumerate}
+
+\subsection{Lockless Shared Memory Maps}
+
+To maintain state across packet arrivals and exchange telemetry with user-space control agents without expensive system calls, eBPF provides kernel-resident key-value storage structures known as \textbf{eBPF Maps} \cite{vieira2020}. Maps are created as native kernel objects referenced by file descriptors and can be memory-mapped (\texttt{mmap}) directly into user space for zero-copy communication.
+
+For high-throughput auditing systems, three map architectures provided by the Linux kernel are particularly relevant \cite{linux_bpf_maps}:
+\begin{itemize}
+    \item \textbf{Hash Maps (\texttt{BPF\_MAP\_TYPE\_HASH} and \texttt{LRU\_HASH}):} Provide $O(1)$ average-case lookup complexity for arbitrary fixed-size keys. The Least Recently Used (\texttt{LRU}) variant automatically evicts stale entries when full, preventing memory exhaustion under IP spoofing floods.
+    \item \textbf{Per-CPU Arrays (\texttt{BPF\_MAP\_TYPE\_PERCPU\_ARRAY}):} Allocate an independent memory slot for each logical CPU core. Because each core updates only its local copy during packet processing, telemetry counters avoid atomic lock contention and cross-core cache line bouncing.
+    \item \textbf{BPF Ring Buffer (\texttt{BPF\_MAP\_TYPE\_RINGBUF}):} A multi-producer, single-consumer circular memory queue introduced in Linux 5.8. Unlike older per-CPU perf buffers that suffered from event reordering and wasted memory, the BPF Ring Buffer shares a single contiguous memory region across all CPUs using lightweight atomic reservation primitives (\texttt{bpf\_ringbuf\_reserve} and \texttt{bpf\_ringbuf\_submit}), preserving strict global event ordering with minimal overhead.
+\end{itemize}
+
+\section{The eXpress Data Path (XDP)}
+\label{sec:xdp}
+
+The eXpress Data Path (XDP) is a specialized networking hook within the eBPF ecosystem positioned at the lowest possible software layer of the Linux network stack \cite{hoiland2018, parola2023}. An XDP program executes inside the NIC driver's NAPI receive loop immediately after a packet buffer arrives via DMA, strictly prior to \texttt{sk\_buff} allocation, SoftIRQ scheduling, or Netfilter evaluation. Originally designed to offer a native Linux alternative to kernel-bypass frameworks such as the Data Plane Development Kit (DPDK), XDP achieves line-rate packet processing while preserving seamless integration with standard Linux routing, sockets, and management tools \cite{hoiland2018}.
+
+Figure~\ref{fig:xdp_arch1} illustrates the architectural positioning of XDP relative to the conventional Linux networking stack.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{xdp_architecture.png}
+    \caption[The eXpress Data Path (XDP) architecture integration within the Linux kernel.]{The eXpress Data Path (XDP) architecture integration within the Linux kernel. Source: Adapted from \cite{hoiland2018}.}
+     \label{fig:xdp_arch1}
+ \end{figure}
+
+\subsection{Operating Modes}
+
+Depending on hardware capabilities and driver support, XDP programs can execute in three distinct operational modes \cite{rice2023ebpf, chaignon2020oko}:
+\begin{itemize}
+    \item \textbf{Offloaded XDP (\texttt{XDP\_FLAGS\_HW\_MODE}):} The eBPF bytecode is compiled and pushed directly onto programmable SmartNIC hardware, executing packet filtering before frames even traverse the PCIe bus into host RAM.
+    \item \textbf{Native / Driver XDP (\texttt{XDP\_FLAGS\_DRV\_MODE}):} The standard high-performance mode supported by most modern NIC drivers (including \texttt{veth} virtual interfaces). The eBPF program runs directly inside the driver's receive routine before \texttt{sk\_buff} allocation.
+    \item \textbf{Generic XDP (\texttt{XDP\_FLAGS\_SKB\_MODE}):} A compatibility fallback executed after the \texttt{sk\_buff} has already been allocated. While useful for testing on unsupported drivers, it forfeits the primary memory-avoidance performance benefits of native XDP.
+\end{itemize}
+
+\subsection{Action and Verdict Codes}
+
+Upon completing packet inspection, an XDP program terminates by returning a single 32-bit integer verdict code that dictates how the network driver handles the frame \cite{rice2023ebpf}:
+\begin{itemize}
+    \item \textbf{\texttt{XDP\_DROP}:} Instructs the driver to discard the packet immediately by recycling its DMA memory descriptor. Capable of sustaining drop rates exceeding tens of millions of packets per second per CPU core \cite{hohlfeld2019}.
+    \item \textbf{\texttt{XDP\_PASS}:} Allows the packet to proceed upward into the normal Linux networking stack, triggering standard \texttt{sk\_buff} allocation and delivery to local sockets.
+    \item \textbf{\texttt{XDP\_TX}:} Transmits the (optionally modified) packet back out through the exact same NIC on which it arrived, useful for high-speed load balancers.
+    \item \textbf{\texttt{XDP\_REDIRECT}:} Bypasses the local stack to forward the frame directly to another NIC, a remote CPU core, or an \texttt{AF\_XDP} user-space socket.
+    \item \textbf{\texttt{XDP\_ABORTED}:} Indicates an internal program error or exception; drops the packet similarly to \texttt{XDP\_DROP} while raising a tracepoint alert for debugging.
+\end{itemize}
+
+While XDP provides the low-level execution primitives required to inspect headers and enforce line-rate verdicts such as \texttt{XDP\_PASS} and \texttt{XDP\_DROP}, its effectiveness in protecting web infrastructure depends on the classification policies governing those decisions. To contextualize how driver-level filtering applies to real-world server workloads, the following section characterizes automated web traffic and examines the trade-offs between conventional upper-layer defenses and data-plane mitigation.
+
+\section{Automated Web Traffic Characterization and Mitigation}
+\label{sec:bot_mitigation}
+
+Deploying early packet filtering in production web environments requires understanding the nature of the workloads competing for server resources. Over the past decade, the continuous expansion of web-based services has established automated software agents---commonly referred to as \textit{bots}---as a substantial fraction of global Internet traffic. While a portion of these automated requests performs legitimate and essential functions, such as search engine indexing, a significant share corresponds to abusive or malicious activities, including unauthorized content harvesting (\textit{web scraping}), vulnerability scanning, and intentional resource exhaustion \cite{wainwright2019botnet, singh2024effective}. On institutional repositories and content-heavy web servers, uncontrolled automated request streams deplete CPU cycles, degrade application cache hit ratios, and inflate tail latency for human users \cite{hemmatpour2024ecommerce}.
+
+Consequently, network auditing and protection architectures must distinguish benign automation from harmful traffic without degrading server throughput. Understanding the behavioral signatures of web bots and the structural limitations of upper-layer defenses motivates shifting enforcement mechanisms closer to the network data plane.
+
+\subsection{Taxonomy and Behavioral Signatures of Web Bots}
+\label{subsec:bot_taxonomy}
+
+From an operational perspective, automated web traffic can be categorized into two primary classes according to operator intent and compliance with site policies \cite{singh2024effective}:
+\begin{itemize}
+    \item \textbf{Good Bots (Benign Crawlers):} Encompass authorized search engine crawlers, academic repository indexers, and availability monitoring probes. These agents adhere to the Robots Exclusion Protocol (\texttt{/robots.txt}) \cite{koster2022rfc9309}---a standard mechanism through which site administrators declare \texttt{Allow} and \texttt{Disallow} path directives to prevent automated indexing of computationally expensive or private endpoints---while declaring transparent identifiers and maintaining request rates compatible with server capacity \cite{singh2024effective}.
+    \item \textbf{Bad Bots (Abusive and Malicious Agents):} Comprise aggressive scrapers, credential-stuffing tools, automated vulnerability scanners, and compromised hosts participating in distributed denial-of-service (DDoS) botnets \cite{wainwright2019botnet, singh2024effective}. Unlike benign crawlers, abusive scrapers routinely ignore \texttt{/robots.txt} restrictions---or explicitly parse \texttt{Disallow} directives as a blueprint to target high-cost search and export endpoints---while employing IP rotation, omitting static asset requests, and spoofing HTTP headers under high-intensity request bursts.
+\end{itemize}
+
+Beyond functional intent, empirical traffic analyses demonstrate that automated flows exhibit statistical and temporal signatures that differ markedly from human browsing \cite{hemmatpour2024ecommerce}. Whereas human navigation produces irregular intervals between requests---reflecting page reading and interaction delays---automated agents sustain significantly shorter packet and request inter-arrival times (often orders of magnitude lower than human baselines) alongside low temporal locality across distinct URI paths. Furthermore, abusive bot traffic can be stratified by behavioral intensity into \textit{moderate}, \textit{intense}, and \textit{aggressive} profiles, enabling mitigation policies to apply proportionate countermeasures rather than relying exclusively on coarse binary blocking \cite{hemmatpour2024ecommerce}.
+
+\subsection{Reactive Defenses and Upper-Layer Bottlenecks}
+\label{subsec:reactive_defenses}
+
+Conventionally, automated traffic mitigation on web servers relies on static or reactive mechanisms deployed in user space or at the application layer. Common approaches include periodic log auditing, static IP or Autonomous System Number (ASN) blocklists, HTTP header inspection (such as \texttt{User-Agent} filtering), and interactive application challenges like CAPTCHAs \cite{singh2024effective}.
+
+Despite their operational simplicity, these approaches exhibit three fundamental limitations when confronted with modern distributed scrapers:
+
+\begin{enumerate}
+    \item \textbf{Obsolescence of Static Rules:} Manual blocklists derived from historical access logs act strictly reactively, after service degradation has already occurred. Moreover, the widespread availability of cloud virtual machine pools and residential proxies renders static IP rules ineffective, while HTTP header fields are trivially forged \cite{singh2024effective}.
+    \item \textbf{User Experience Degradation:} Interactive challenges deployed at the application layer introduce navigation friction, penalize legitimate human visitors, and still require the server to complete full transport and TLS handshakes before a mitigation decision is enforced \cite{singh2024effective}.
+    \item \textbf{User-Space Processing Overhead:} Filtering mechanisms that forward packets to user-space daemons---such as traditional Web Application Firewalls (WAFs) or packet capture pipelines built atop \texttt{iptables} \cite{raghavan2007cloud}---incur the full kernel \texttt{sk\_buff} allocation and context-switching penalties detailed in Section~\ref{sec:linux_stack}. Under high-frequency scraping bursts, the inspection pipeline itself becomes a CPU and memory bottleneck.
+\end{enumerate}
+
+\subsection{Graduated Data-Plane Mitigation}
+\label{subsec:dataplane_mitigation}
+
+To overcome the latency and scalability limitations of upper-layer defenses, modern traffic management strategies emphasize dynamic rate enforcement and early packet filtering along the receive path \cite{hemmatpour2024ecommerce, singh2024effective}. Instead of applying uniform block rules, graduated mitigation frameworks tailor enforcement to flow aggressiveness: benign crawlers are preserved unimpeded, moderately anomalous flows are subjected to progressive rate throttling, and highly aggressive sources undergo immediate packet discarding (\texttt{drop}) before reaching application sockets \cite{hemmatpour2024ecommerce}.
+
+Recent research demonstrates that offloading bot classification and rate enforcement to programmable data planes---originally explored using P4 switches and SmartNICs---enables line-rate mitigation that preserves server cache efficiency and shields legitimate users from latency spikes \cite{hemmatpour2024ecommerce}. Table~\ref{tab:bot_mitigation_paradigms} contrasts the primary paradigms for automated traffic mitigation.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Comparison of automated web traffic mitigation paradigms across network layers.}
+  \label{tab:bot_mitigation_paradigms}
+  \begin{tabular}{
+    >{\raggedright\arraybackslash}p{0.24\textwidth}
+    >{\raggedright\arraybackslash}p{0.18\textwidth}
+    >{\raggedright\arraybackslash}p{0.14\textwidth}
+    >{\raggedright\arraybackslash}p{0.37\textwidth}
+  }
+    \toprule
+    \textbf{Paradigm} & \textbf{Enforcement Layer} & \textbf{CPU Overhead} & \textbf{Primary Limitation} \\
+    \midrule
+    Static Reactive (Logs, IP lists) & Management / App & Low (Async) & Delayed reaction; bypassed by IP rotation \cite{singh2024effective} \\
+    Interactive / User-Space WAF & Application / User & High & Full stack traversal; harms user UX \cite{raghavan2007cloud, singh2024effective} \\
+    Dynamic Data-Plane Policing & Driver / Data Plane & Very Low & Strict per-packet memory and state bounds \cite{hemmatpour2024ecommerce} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Within commodity Linux servers, pairing eBPF/XDP (Section~\ref{sec:xdp}) with stateful traffic policing brings this graduated data-plane paradigm directly into the NIC driver without requiring specialized programmable hardware. Operationalizing such policies, however, requires lightweight mathematical models capable of quantifying request rates and distinguishing transient human bursts from sustained scraping in real time---a class of rate-limiting algorithms formalized in Section~\ref{sec:policing}.
+
+\section{Traffic Policing and Rate-Limiting Strategies}
+\label{sec:policing}
+
+Operationalizing the graduated data-plane mitigation paradigm introduced in Section~\ref{sec:bot_mitigation} requires evaluating request frequencies dynamically over time rather than relying on static rules \cite{jazi2017}. To enforce proportionate containment without introducing queuing latency, modern mitigation architectures rely on stateful rate-limiting mechanisms---such as token buckets---that police incoming flows and discard excess packets instantaneously in real time \cite{raghavan2007cloud}. Because executing or feeding these strategies within an XDP-based pipeline demands balancing mathematical precision against strict per-entity memory bounds \cite{hoiland2018}, four classical policing models are analyzed below.
+
+\subsection{Fixed Window Counter}
+
+The \textbf{Fixed Window Counter} divides time into discrete, non-overlapping intervals of duration $W$ (e.g., $W = 1\text{ s}$) and maintains a simple integer counter $C_i$ for each tracked source $i$. Each arriving request increments $C_i$; if $C_i > L$ (where $L$ is the maximum allowed threshold per window), subsequent requests are rejected until the current window expires and $C_i$ resets to zero.
+
+While highly memory-efficient (requiring only a counter and a window start timestamp per key) and $O(1)$ in complexity, Guan \cite{guan2026} highlights its susceptibility to the \textbf{edge burst vulnerability}. If an automated script synchronizes its transmissions to emit $L$ requests during the final milliseconds of window $t_k$ and another $L$ requests during the initial milliseconds of window $t_{k+1}$, it achieves an instantaneous throughput of $2L$ within a single interval $W$ without violating the policy.
+
+\subsection{Token Bucket Algorithm}
+
+To accommodate natural micro-bursts characteristic of human web browsing (such as a browser simultaneously fetching CSS, JavaScript, and font assets upon loading a page) while enforcing a strict long-term average rate, the \textbf{Token Bucket} model is widely adopted \cite{tanenbaum2011}. Conceptually, each source entity is assigned a virtual bucket with a maximum capacity of $B$ tokens (the allowable burst size), which is continuously replenished at a constant rate of $R$ tokens per second (the sustained rate limit).
+
+When a request arrives at time $t$, the available token balance $T(t)$ is updated lazily based on the elapsed time $\Delta t = t - t_{\text{last}}$ since the previous evaluation:
+
+\begin{equation}
+    T(t) = \min\Big(B,\; T(t - \Delta t) + R \cdot \Delta t\Big)
+    \label{eq:token_bucket}
+\end{equation}
+
+If $T(t) \ge 1$, the request is compliant and consumes one token ($T(t) \leftarrow T(t) - 1$). Conversely, if the bucket is depleted ($T(t) < 1$), the source has exceeded its sustainable rate, triggering an enforcement action such as \texttt{XDP\_DROP} \cite{turner1986}.
+
+\subsection{Leaky Bucket Algorithm}
+
+Following the classical distinction between traffic shaping and policing \cite{tanenbaum2011}, the \textbf{Leaky Bucket} algorithm models traffic regulation as a finite-capacity queue that drains at a strictly constant output rate regardless of incoming burst intensity. While effective for smoothing egress traffic in kernel packet schedulers (\texttt{tc}), queue-based Leaky Bucket implementations inherently require buffering and delaying packets in memory. Because XDP executes synchronously inside the NIC driver's receive loop prior to socket buffer allocation, retaining packets in driver queues is architecturally prohibitive and introduces severe latency penalties, making Leaky Bucket unsuitable for XDPraetor's driver-level Data Plane.
+
+\subsection{Sliding Window Counter}
+
+To eliminate the edge burst flaw of fixed windows without incurring the prohibitive $O(L)$ memory cost of logging every individual packet timestamp (as required by a pure Sliding Window Log), modern systems employ the \textbf{Sliding Window Counter} \cite{guan2026}. This hybrid approach tracks two counters per entity: the request count from the previous completed window ($C_{\text{prev}}$) and the count in the current active window ($C_{\text{curr}}$).
+
+Given an elapsed fraction $\alpha = \Delta t / W \in [0, 1)$ within the current window, the estimated request rate $\hat{R}$ over the sliding interval of length $W$ is computed via linear weighted interpolation:
+
+\begin{equation}
+    \hat{R} = C_{\text{prev}} \cdot (1 - \alpha) + C_{\text{curr}} + 1
+    \label{eq:sliding_window}
+\end{equation}
+
+If $\hat{R} > L$, the request is flagged as anomalous. As Lyu et al. \cite{lyu2025} note, selecting among these policing strategies involves an explicit trade-off between burst tolerance, mathematical smoothness, and per-entity state footprint, summarized in Table~\ref{tab:policing_comparison}. For the user-space Control Plane structures evaluated in this work (unpadded 64-bit timestamps paired with 32-bit counters or 64-bit floating-point balances), Fixed Window requires 12~bytes per key, whereas Token Bucket and Sliding Window require 16~bytes per key; Leaky Bucket refers specifically to its queue-based traffic-shaping formulation rather than its meter-only variant.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Comparison of classical traffic policing algorithms for user-space Control Planes paired with eBPF/XDP (per-key state sizes reflect unpadded C++ structures).}
+  \label{tab:policing_comparison}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lllll}
+    \hline
+    \textbf{Algorithm} & \textbf{State / Key} & \textbf{Edge Burst Resist.} & \textbf{Micro-Burst Tol.} & \textbf{XDP Suitability} \\
+    \hline
+    Fixed Window & 12 bytes & Low & Low & High (Baseline) \\
+    Token Bucket & 16 bytes & Moderate & High ($B$) & High (Analytical) \\
+    Leaky Bucket (Shaping) & Queue buffer & High & None (Shaped) & Low (Queuing) \\
+    Sliding Window & 16 bytes & High & Low & High (Strict rate) \\
+    \hline
+  \end{tabular}
+  }
+\end{table}
+
+Furthermore, selecting between lightweight deterministic rate-limiting algorithms and complex statistical or machine learning classifiers in real-time network policing involves fundamental operational trade-offs \cite{jazi2017, ranjan2009}. Relying exclusively on static IP blocklists quickly becomes ineffective when automated scrapers cycle through ephemeral cloud IP pools, whereas overly broad static blocks risk penalizing legitimate users behind shared NAT gateways. Conversely, executing heavy machine learning inference (such as deep neural networks or gradient-boosted ensembles) in user space for every incoming flow introduces non-trivial CPU overhead and classification latency, partially negating the bare-metal efficiency of XDP. Deterministic $O(1)$ rate-limiting algorithms combined with lightweight header heuristics preserve sub-millisecond reaction times while allowing natural human micro-bursts to pass unimpeded.
+
+
+\section{IP Address Aggregation and Prefix Matching}
+\label{sec:cidr_lpm}
+
+While stateful rate-limiting effectively neutralizes high-frequency floods originating from a single host, modern web scrapers frequently evade per-IP (\texttt{/32}) policing by distributing requests across large pools of ephemeral virtual machines hosted within public cloud providers (such as Google Cloud Platform, Amazon Web Services, or Microsoft Azure). In such \textit{low-and-slow distributed scraping} campaigns, each individual IP address may emit only one or two requests per minute---remaining well below individual rate thresholds---while the aggregate request volume originating from the cloud provider's Classless Inter-Domain Routing (CIDR) allocation overwhelms the target application \cite{jazi2017, fuller1993cidr}.
+
+To counter distributed subnet rotation without performing stateful Deep Packet Inspection (DPI) inside the kernel Data Plane, policing keys can be aggregated using CIDR network masks. Given a 32-bit IPv4 source address $A$ and a prefix length $p \in \{16, 24, 32\}$, the masked subnet identifier $A_{\text{net}}$ is obtained via bitwise conjunction:
+
+\begin{equation}
+    A_{\text{net}} = A \;\land\; \big(\neg 0_{32} \ll (32 - p)\big)
+    \label{eq:cidr_mask}
+\end{equation}
+
+By applying Equation~\eqref{eq:cidr_mask} prior to invoking Equation~\eqref{eq:token_bucket} or \eqref{eq:sliding_window}, all requests originating from a contiguous \texttt{/24} (256 hosts) or \texttt{/16} (65,536 hosts) block share a unified policing state, rapidly exposing coordinated distributed crawlers.
+
+Enforcing mixed-granularity rules (for instance, allowing a legitimate search engine subnet such as \texttt{17.166.0.0/16} while blocking an abusive cloud block \texttt{136.112.0.0/16} or a single host \texttt{10.0.0.2/32}) directly in the XDP Data Plane requires efficient Longest Prefix Match (LPM) lookup. Standard hash tables cannot perform prefix matching in a single query because the lookup key (a \texttt{/32} incoming packet IP) does not match the stored subnet prefix length. To solve this, the Linux kernel provides \texttt{BPF\_MAP\_TYPE\_LPM\_TRIE}, an implementation of a binary radix tree (Patricia trie) \cite{degermark1997lpm}. An LPM Trie stores prefixes along tree branches indexed bit-by-bit from the most significant bit, allowing XDP to resolve the most specific matching rule for any incoming IPv4 address in $O(W)$ bit comparisons ($W \le 32$) within a single map lookup.
+
+%==============================================================================
+\chapter{Related Work}
+\label{chap:related_work}
+
+This chapter reviews state-of-the-art research in kernel-level auditing, eBPF/XDP network telemetry, and data-plane traffic mitigation that directly compares or competes with XDPraetor. Section~\ref{sec:ebpf_related} examines eBPF-based auditing and flow-extraction frameworks across both the host system-call layer and the network driver boundary. Section~\ref{sec:xdp_mitigation_related} analyzes active XDP defense architectures and programmable data-plane bot mitigation systems. Finally, Section~\ref{sec:comparative_analysis} synthesizes these works in a comparative matrix to delineate the architectural gap addressed by XDPraetor.
+
+\section{eBPF-Based Auditing and Telemetry Systems}
+\label{sec:ebpf_related}
+
+Existing eBPF observability and security architectures can be grouped according to their attachment tier within the Linux kernel: host-level system-call auditors and driver-level network telemetry engines.
+
+At the host process tier, researchers leverage kernel tracepoints and Linux Security Module (LSM) hooks for low-overhead runtime auditing. Sekar, Kimm, and Aich \cite{sekar2024} proposed \textbf{eAudit}, which serializes system provenance events into per-CPU buffers before asynchronously flushing them to a shared ring buffer, eliminating lock contention and limiting CPU overhead to 2\%--4\% under intensive workloads. Extending host-level tracing to active prevention, Bertinatto et al. \cite{bertinatto2024} applied sequence-based behavioral modeling over raw tracepoints to detect container privilege escalation, while Ghimire et al. \cite{ghimire2025} introduced \textbf{eBPF-PATROL} to enforce real-time policies on system-call arguments with less than 2.5\% runtime overhead. Although these systems validate lockless eBPF event streaming, operating at the system-call boundary means malicious network traffic has already traversed the entire kernel networking stack prior to inspection.
+
+At the network interface boundary, several works attach eBPF programs to the XDP driver hook to extract traffic telemetry prior to socket buffer allocation. Abranches et al. \cite{abranches2021} demonstrated that collecting per-flow metrics natively in XDP scales across multi-gigabit links without saturating host CPUs, while Magnani, Risso, and Siracusa \cite{magnani2022adaptive} developed an adaptive eBPF monitoring control plane that dynamically reconfigures collected metrics at runtime. Advancing in-kernel flow characterization for Intrusion Detection Systems (IDS), Einsfeldt and Schaeffer-Filho \cite{einsfeldt2025netfeaturextract} introduced \textbf{NetFeatureXtract}, an XDP feature-extraction engine computing up to 18 configurable L3/L4 flow metrics using fixed-point arithmetic, incurring less than 1\% CPU overhead at 10,000 packets per second. Building upon that engine, the same authors proposed \textbf{XFAST} \cite{einsfeldt2025xfast}, embedding an incremental Genetic Algorithm inside XDP via \texttt{bpf\_tail\_call} chaining to select optimal feature subsets across consecutive packets and improve downstream Isolation Forest F1-scores from 0.80 to 0.85. However, both NetFeatureXtract and XFAST focus exclusively on passive L3/L4 flow feature extraction for offline or downstream machine learning (ML) pipelines, without inspecting HTTP application headers or enforcing integrated packet dropping.
+
+\section{Data-Plane Traffic Filtering and Bot Mitigation Architectures}
+\label{sec:xdp_mitigation_related}
+
+Beyond passive telemetry, recent studies couple XDP packet dropping with user-space analytics to mitigate volumetric floods and transport anomalies \cite{bertin2017xdp}. Chen, Kong, and Wei \cite{chen2024} presented a hybrid DDoS mitigation system that streams XDP flow statistics to a user-space control plane executing a trained XGBoost classifier; upon detecting anomalous flows, the control plane installs single-host drop rules in kernel maps, outperforming \texttt{iptables} in throughput and drop latency. Similarly, Zhang et al. \cite{zhang2024realtime} used eBPF/XDP to extract six flow-level features in kernel space to feed a neural network IDS, achieving low runtime overhead when filtering transport-layer attacks.
+
+While effective against high-rate volumetric floods, L3/L4 XDP defenses cannot distinguish legitimate web users from low-rate application-layer scrapers that request expensive endpoints without loading static assets. Addressing web bot traffic directly in the data plane, Hemmatpour, Zheng, and Zilberman \cite{hemmatpour2024ecommerce} proposed \textbf{INCS}, an in-network classification and graduated mitigation framework implemented on P4 switches and SmartNICs that models inter-arrival patterns to throttle or drop abusive e-commerce scrapers at line rate. However, P4/SmartNIC solutions require specialized programmable hardware, whereas single-host (\texttt{/32}) XDP blacklists driven by heavy user-space ML inference \cite{chen2024, zhang2024realtime} incur classification latency and fail to consolidate distributed scrapers rotating across cloud subnets.
+
+XDPraetor bridges these two lines of research on commodity Linux servers by combining lockless per-CPU XDP telemetry, an in-kernel \texttt{LRU\_HASH} fast-path bypass for verified human sessions, and \texttt{LPM\_TRIE} CIDR prefix aggregation with a lightweight C++ control plane that fuses deterministic $O(1)$ L3/L4 rate policing with HTTP header behavioral heuristics.
+
+\section{Comparative Analysis and Research Gap}
+\label{sec:comparative_analysis}
+
+Table~\ref{tab:related_comparison} contrasts representative state-of-the-art systems reviewed in Sections~\ref{sec:ebpf_related} and~\ref{sec:xdp_mitigation_related}---alongside traditional kernel filters (\texttt{iptables}/\texttt{nftables}) as an operating-system baseline---against the proposed XDPraetor architecture.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.25}
+  \caption{Architectural comparison between XDPraetor and state-of-the-art auditing and mitigation systems.}
+  \label{tab:related_comparison}
+  \begin{tabular}{
+    >{\raggedright\arraybackslash}p{0.27\textwidth}
+    >{\raggedright\arraybackslash}p{0.18\textwidth}
+    >{\raggedright\arraybackslash}p{0.20\textwidth}
+    >{\raggedright\arraybackslash}p{0.12\textwidth}
+    >{\raggedright\arraybackslash}p{0.13\textwidth}
+  }
+    \toprule
+    \textbf{System / Work} & \textbf{Enforcement Plane} & \textbf{Analysis / Logic} & \textbf{Granularity} & \textbf{Mitigation Action} \\
+    \midrule
+    \texttt{iptables}/\texttt{nftables} \cite{westphal2016nftables} & Netfilter (Post-\texttt{sk\_buff}) & Static Rules / Rate (L3--L4) & Host / CIDR & Kernel stack drop \\
+    eAudit \cite{sekar2024} & Tracepoints (Host) & Passive Provenance & Process & None (Audit only) \\
+    eBPF-PATROL \cite{ghimire2025} & Syscall / LSM (Host) & Argument Policy Rules & Process & Syscall block \\
+    NetFeatureXtract \cite{einsfeldt2025netfeaturextract} & XDP (Driver) & L3--L4 Flow Features & Flow & None (Extraction) \\
+    XFAST \cite{einsfeldt2025xfast} & XDP (Driver) & In-Kernel GA Feature Selection & Flow & None (Extraction) \\
+    Chen et al. \cite{chen2024} & XDP (Driver) & XGBoost ML (L3--L4) & Host (\texttt{/32}) & \texttt{XDP\_DROP} \\
+    Zhang et al. \cite{zhang2024realtime} & XDP (Driver) & Neural Net IDS (L3--L4) & Flow / Host & \texttt{XDP\_DROP} \\
+    INCS \cite{hemmatpour2024ecommerce} & P4 / SmartNIC (Hardware) & Flow / Behavioral Classes & Flow / Host & Rate limit / Drop \\
+    \textbf{XDPraetor (Proposed)} & \textbf{XDP (Driver)} & \textbf{Hybrid L3--L7 + Fast-Path} & \textbf{Host \& CIDR} & \textbf{\texttt{XDP\_DROP} (Dynamic)} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+As summarized in Table~\ref{tab:related_comparison}, existing solutions leave a clear architectural gap for protecting web servers and institutional repositories on commodity Linux hardware. Host-tier eBPF frameworks \cite{sekar2024, bertinatto2024, ghimire2025} intervene only after packets have already consumed full kernel networking stack resources. Driver-tier XDP works either limit themselves to passive L3/L4 flow extraction \cite{abranches2021, magnani2022adaptive, einsfeldt2025netfeaturextract, einsfeldt2025xfast} or rely on user-space ML inference over transport headers with isolated \texttt{/32} rules \cite{chen2024, zhang2024realtime}, leaving them blind to low-rate HTTP scraping. Conversely, hardware-offloaded bot mitigation \cite{hemmatpour2024ecommerce} achieves line-rate L7-aware enforcement but depends on programmable switches or SmartNICs. XDPraetor fills this gap by integrating driver-level XDP enforcement, \texttt{LRU\_HASH} fast-path bypassing, and \texttt{LPM\_TRIE} subnet aggregation with deterministic L3/L4 policing and lightweight HTTP behavioral scoring in user space.
+
+\chapter{The XDPraetor System}
+\label{chap:architecture}
+
+This chapter presents the architectural design of XDPraetor, detailing its decoupled Dual-Plane organization, lockless kernel-user communication, hybrid Layer-3 through Layer-7 (L3--L7) mitigation pipeline, and structured auditing subsystem.
+
+The system's name combines \textbf{XDP} (eXpress Data Path) with the Latin term \textit{praetor} (contracted from \textit{prae-itor}, literally ``one who goes before''), which in ancient Rome designated a senior magistrate entrusted with administering justice and issuing binding preliminary edicts. Both senses reflect the system's architectural role: by executing at the network driver boundary \textit{before} incoming frames enter the Linux kernel networking stack, XDPraetor acts as an early-stage gatekeeper and adjudicator that audits traffic, grants immediate passage to verified users, and enforces low-overhead drop verdicts against automated abuse.
+
+\section{Overview and Dual-Plane Architecture}
+
+Traditional security mechanisms handle traffic inspection and policing in user-space applications or high-level kernel modules, inherently suffering from the computational costs of context switching and dynamic memory allocation (such as \texttt{sk\_buff} generation). XDPraetor addresses this fundamental limitation by pushing telemetry extraction, fast-path bypassing, and packet enforcement directly to the hardware-software boundary.
+
+Figure~\ref{fig:xdpraetor_arch} illustrates the high-level architecture of the proposed system, organized across three operational tiers:
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{xdpraetor_diagram.pdf}
+    \caption{The XDPraetor system architecture, illustrating the Hardware/Driver tier, the eBPF/XDP Kernel Data Plane, and the user-space Control Plane.}
+    \label{fig:xdpraetor_arch}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Hardware and Driver Tier:} Incoming Ethernet frames are written via Direct Memory Access (DMA) into the NIC receive ring buffer and polled inside the driver's NAPI receive loop. XDPraetor attaches its eBPF hook at this earliest software boundary, executing before the kernel allocates \texttt{sk\_buff} metadata structures.
+    \item \textbf{Kernel Data Plane:} Executes per-packet header parsing, lockless telemetry accounting, fast-path bypassing for verified legitimate clients, and Longest Prefix Match (\texttt{LPM\_TRIE}) access control. Blocked frames are discarded immediately via \texttt{XDP\_DROP}, whereas unverified flows have compact metadata and initial HTTP payload samples exported asynchronously to user space through a lockless eBPF Ring Buffer.
+    \item \textbf{User-Space Control Plane (\texttt{xdpraetord}):} Consumes packet samples without blocking driver execution, correlates stateful L3/L4 arrival rates with lightweight L7 HTTP behavioral heuristics, dynamically updates kernel allowlist, blocklist, and fast-path maps, persists structured \texttt{.jsonl} audit records, and serves an interactive administrative CLI.
+\end{enumerate}
+
+The architectural decision to decouple the Data Plane from the Control Plane is directly driven by the constraints of the in-kernel eBPF verifier, which prohibits unbounded loops and floating-point arithmetic to guarantee kernel safety. By splitting processing across this boundary, XDPraetor combines bare-metal driver enforcement with expressive stateful analytics in user space.
+
+\section{The Kernel Data Plane}
+
+XDPraetor attaches its core inspection program (\texttt{xdpraetor\_inspect}) directly to the XDP hook (\texttt{BPF\_PROG\_TYPE\_XDP}) in native driver mode (\texttt{XDP\_FLAGS\_DRV\_MODE}) on the network interface specified at startup. Rather than capturing only scalar counters, XDPraetor's telemetry pipeline extracts two complementary levels of observability: aggregate lockless traffic counters in kernel maps and per-packet flow/HTTP metadata streamed to user space.
+
+For every incoming Ethernet frame, the Data Plane executes a deterministic five-stage pipeline:
+
+\begin{enumerate}
+    \item \textbf{Lockless Aggregate Counter Accounting:} Immediately upon entry, the XDP hook updates global packet and byte counters (\texttt{rx\_packets}, \texttt{passed\_packets}, and \texttt{dropped\_packets}) inside a \texttt{BPF\_MAP\_TYPE\_PERCPU\_ARRAY} (\texttt{audit\_map}) to eliminate cross-core lock contention. This high-level volumetric accounting serves only as the initial tier of XDPraetor's telemetry pipeline; as detailed in the subsequent processing steps and in the user-space Control Plane architecture later in this chapter, these aggregate counters are later complemented by per-rule drop statistics in the \texttt{LPM\_TRIE} maps, detailed L3--L7 flow metadata streamed via the BPF Ring Buffer, and persistent forensic decision logs generated in user space.
+    \item \textbf{Bounds-Checked Header Parsing:} Using explicit pointer arithmetic between \texttt{ctx->data} and \texttt{ctx->data\_end} validated by the eBPF Verifier, the program verifies the \texttt{ETH\_P\_IP} EtherType, extracts the 32-bit source and destination IPv4 addresses, computes the dynamic Internet Header Length offset (\texttt{iph->ihl * 4}), and parses Layer-4 \texttt{struct tcphdr} or \texttt{struct udphdr} headers to extract source/destination ports and TCP control flags.
+    \item \textbf{LPM Trie Access Control and Granular Drop Accounting:} The Data Plane queries two \texttt{BPF\_MAP\_TYPE\_LPM\_TRIE} structures: first an \texttt{allowlist} (permitting trusted crawlers or institutional gateways to bypass inspection immediately via \texttt{XDP\_PASS}), and second a \texttt{blocklist} (discarding offending hosts or CIDR subnets at driver level via \texttt{XDP\_DROP}). Because the Linux kernel does not provide a per-CPU variant of the LPM Trie map type, each \texttt{blocklist} entry stores a \texttt{block\_stats} structure whose \texttt{dropped\_packets} and \texttt{dropped\_bytes} counters are updated atomically via \texttt{\_\_sync\_fetch\_and\_add}. Simultaneously, the individual 32-bit source IP is recorded in a native per-CPU \texttt{BPF\_MAP\_TYPE\_LRU\_PERCPU\_HASH} (\texttt{dropped\_ips}), preserving contention-free host-level audit visibility even under aggregated \texttt{/24} or \texttt{/16} CIDR rules.
+    \item \textbf{In-Kernel Fast-Path Bypass (\texttt{trusted\_ips}):} To prevent legitimate high-volume browsing sessions or shared Carrier-Grade NAT (CGNAT) gateways from saturating the kernel-to-user ring buffer, the Data Plane consults a \texttt{BPF\_MAP\_TYPE\_LRU\_HASH} map (\texttt{trusted\_ips}) storing monotonic expiration timestamps. If a source IP holds an active fast-path lease, the packet bypasses ring buffer serialization and proceeds directly to the network stack via \texttt{XDP\_PASS}.
+    \item \textbf{Zero-Copy Event and HTTP Sample Streaming:} For unverified TCP/UDP flows carrying payload or connection-initiation flags, the program reserves a \texttt{pkt\_event} record inside a \texttt{BPF\_MAP\_TYPE\_RINGBUF} (\texttt{events}), copying flow metadata alongside the first 512 bytes of the TCP payload (\texttt{MAX\_HTTP\_SAMPLE}) for lightweight L7 inspection. The ring buffer operates under a fail-open policy so temporary buffer saturation never drops legitimate user traffic.
+\end{enumerate}
+
+Table~\ref{tab:ebpf_maps} summarizes the eBPF maps shared across the kernel-user boundary.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Summary of eBPF maps used in the XDPraetor Data Plane.}
+    \label{tab:ebpf_maps}
+    \begin{tabular}{
+        >{\raggedright\arraybackslash}p{0.15\textwidth}
+        >{\raggedright\arraybackslash}p{0.21\textwidth}
+        >{\raggedright\arraybackslash}p{0.25\textwidth}
+        >{\raggedright\arraybackslash}p{0.33\textwidth}
+    }
+        \toprule
+        \textbf{Map Name} & \textbf{eBPF Map Type} & \textbf{Schema / Record Format} & \textbf{Primary Role} \\
+        \midrule
+        \texttt{audit\_map} & \texttt{PERCPU\_ARRAY} & Key \texttt{u32} $\rightarrow$ \texttt{global\_stats} & Lockless global RX/pass/drop telemetry \\
+        \texttt{allowlist} & \texttt{LPM\_TRIE} & Key \texttt{lpm\_key} $\rightarrow$ \texttt{u8} & Longest-prefix match bypass for trusted CIDRs \\
+        \texttt{blocklist} & \texttt{LPM\_TRIE} & Key \texttt{lpm\_key} $\rightarrow$ \texttt{block\_stats} & Prefix enforcement and atomic per-rule drop counters \\
+        \texttt{trusted\_ips} & \texttt{LRU\_HASH} & Key \texttt{u32} (IPv4) $\rightarrow$ \texttt{u64} & In-kernel fast-path TTL lease for verified source IPv4 hosts \\
+        \texttt{dropped\_ips} & \texttt{LRU\_PERCPU\_HASH} & Key \texttt{u32} (IPv4) $\rightarrow$ \texttt{u64} & Per-host \texttt{/32} auditing under aggregated rules \\
+        \texttt{events} & \texttt{RINGBUF} & Stream: \texttt{pkt\_event} (540~B total) & Zero-copy flow header (28~B) and HTTP sample (512~B) export \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{The User-Space Control Plane}
+
+The Control Plane is implemented as a multi-threaded C++17 daemon (\texttt{xdpraetord}) linked against \texttt{libbpf}. Figure~\ref{fig:lowlevel_pipeline} details the low-level execution pipeline connecting the in-kernel XDP hook to the internal data structures and decision modules of \texttt{xdpraetord}.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=0.48cm and 0.75cm,
+        box/.style={rectangle, draw=black!75, fill=blue!5, rounded corners=2pt, minimum height=0.68cm, minimum width=4.3cm, align=center, font=\scriptsize},
+        usbox/.style={rectangle, draw=black!75, fill=purple!6, rounded corners=2pt, minimum height=0.72cm, minimum width=4.6cm, align=center, font=\scriptsize},
+        decision/.style={diamond, draw=black!75, fill=yellow!12, aspect=2.3, inner sep=1pt, align=center, font=\scriptsize},
+        action/.style={rectangle, draw=green!60!black, fill=green!10, rounded corners=2pt, minimum height=0.58cm, minimum width=2.85cm, align=center, font=\scriptsize},
+        drop/.style={rectangle, draw=red!75, fill=red!10, rounded corners=2pt, minimum height=0.58cm, minimum width=2.85cm, align=center, font=\scriptsize},
+        arrow/.style={-{Stealth[scale=0.8]}, thick}
+    ]
+        % Kernel main column (centered at x = 0)
+        \node[box] (rx) {NIC DMA / XDP Hook\\(\texttt{audit\_map.rx++})};
+        \node[box, below=of rx] (parse) {Parse Eth / IPv4 / TCP-UDP\\(Filter IPv4 TCP/UDP)};
+        \node[decision, below=of parse] (allow) {In \texttt{allowlist}?};
+        \node[decision, below=of allow] (block) {In \texttt{blocklist}?};
+        \node[decision, below=of block] (trust) {Active in\\\texttt{trusted\_ips}?};
+        \node[box, below=of trust] (rb) {Reserve \texttt{pkt\_event} in \texttt{RINGBUF}\\(28B Headers + 512B HTTP)};
+        \node[action, below=of rb, minimum width=4.3cm] (pass_end) {\texttt{audit\_map.pass++} $\rightarrow$ \texttt{XDP\_PASS}\\(Fail-Open if RingBuf Full)};
+
+        % Kernel verdicts (aligned cleanly at x = 3.85cm)
+        \node[action] (pass1) at (3.85, 0 |- allow) {\texttt{pass++}\\\texttt{XDP\_PASS}};
+        \node[drop]   (drop1) at (3.85, 0 |- block) {\texttt{drop++}, \texttt{dropped\_ips++}\\\texttt{XDP\_DROP}};
+        \node[action] (pass2) at (3.85, 0 |- trust) {\texttt{pass++}\\\texttt{XDP\_PASS}};
+
+        % Strictly vertical boundary at x = 6.05cm
+        \def\boundx{6.05}
+        \coordinate (btop) at (\boundx, 0 |- rx.north);
+        \coordinate (bbot) at (\boundx, 0 |- pass_end.south);
+
+        % User space column (centered at x = 8.75cm, uniform width 4.6cm -> left edge at x = 6.45cm)
+        \node[usbox] (poll)  at (8.75, 0 |- rx) {RingBuf Poller Thread\\(\texttt{ring\_buffer\_\_poll})};
+        \node[usbox, below=0.68cm of poll] (state) {Per-IP State Tables\\\texttt{ip\_behavior\_table\_} + \texttt{RateLimiter}};
+        \node[usbox, below=0.68cm of state] (l7) {Hybrid L3--L7 Evaluator\\(HTTP Score + Token/Sliding/Fixed)};
+        \node[usbox, below=0.68cm of l7] (mgr) {CIDR Aggregator, Fast-Path\\\& TTL Lifecycle Manager};
+
+        % Kernel vertical flow
+        \draw[arrow] (rx) -- (parse);
+        \draw[arrow] (parse) -- (allow);
+        \draw[arrow] (allow) -- node[above, font=\tiny]{Yes} (pass1);
+        \draw[arrow] (allow) -- node[left, font=\tiny]{No} (block);
+        \draw[arrow] (block) -- node[above, font=\tiny]{Yes} (drop1);
+        \draw[arrow] (block) -- node[left, font=\tiny]{No} (trust);
+        \draw[arrow] (trust) -- node[above, font=\tiny]{Yes} (pass2);
+        \draw[arrow] (trust) -- node[left, font=\tiny]{No} (rb);
+        \draw[arrow] (rb) -- (pass_end);
+
+        % RingBuf event stream routed at x = 5.65cm (clear of drop1.east at ~5.28cm and boundary at 6.05cm)
+        \draw[arrow, dashed, blue!70!black] (rb.east) -- (5.65, 0 |- rb.east) |- node[pos=0.45, left=2pt, font=\tiny]{\texttt{pkt\_event}} (poll.west);
+
+        % User space vertical flow
+        \draw[arrow] (poll) -- (state);
+        \draw[arrow] (state) -- (l7);
+        \draw[arrow] (l7) -- (mgr);
+
+        % Map update feedback loop routed further left at x = -2.95cm
+        \def\leftloopx{-2.95}
+        \draw[arrow, dashed, red!65!black] (mgr.south) |- ([yshift=-0.48cm]pass_end.south) -| (\leftloopx, 0 |- trust.west) -- (trust.west);
+        \draw[arrow, dashed, red!65!black] (\leftloopx, 0 |- trust.west) |- node[pos=0.25, left=3pt, align=right, font=\tiny]{Update\\\texttt{blocklist} \& \texttt{trusted\_ips}} (block.west);
+
+        % Strictly vertical boundary line
+        \draw[dotted, thick, black!65] ([yshift=0.48cm]btop) -- ([yshift=-0.62cm]bbot)
+            node[pos=0.02, left=4pt, font=\scriptsize\bfseries]{Kernel Space}
+            node[pos=0.02, right=4pt, font=\scriptsize\bfseries]{User Space};
+    \end{tikzpicture}%
+    }
+    \caption{Low-level packet inspection pipeline, fail-open ring buffer streaming, and asynchronous map update loop between the XDP Data Plane and \texttt{xdpraetord}.}
+    \label{fig:lowlevel_pipeline}
+\end{figure}
+
+As illustrated on the right-hand side of Figure~\ref{fig:lowlevel_pipeline}, \texttt{xdpraetord} decouples stateful flow tracking and policy management from the NIC driver receive path across four sequential stages: (i)~a poller thread consumes incoming \texttt{pkt\_event} records from the shared BPF Ring Buffer via zero-copy memory-mapped reads; (ii)~each event updates per-host behavioral state and prefix-keyed rate-limiting tables; (iii)~a hybrid decision engine evaluates both L3/L4 arrival rates and L7 HTTP heuristics; and (iv)~a policy lifecycle manager translates verdicts into kernel map updates.
+
+Through the closed-loop feedback path shown by the dashed red arrows in Figure~\ref{fig:lowlevel_pipeline}, updates to \texttt{blocklist} and \texttt{trusted\_ips} are pushed asynchronously via \texttt{libbpf} and take effect immediately on the very next frame arriving at the NIC driver. Sections~\ref{subsec:volumetric_policing}-- \ref{subsec:cidr_lifecycle} detail the internal mechanics of each stage.
+
+\subsection{Event Ingestion and Stateful Volumetric Policing}
+\label{subsec:volumetric_policing}
+
+To consume kernel telemetry without issuing per-packet system calls, the main worker thread relies on the \texttt{libbpf} ring-buffer consumer API (\texttt{ring\_buffer\_\_poll()}). At initialization, \texttt{libbpf} memory-maps (\texttt{mmap}) the shared \texttt{BPF\_MAP\_TYPE\_RINGBUF} pages directly into the daemon's virtual address space and binds a user-space handler callback. Inside the main loop, \texttt{ring\_buffer\_\_poll()} uses the Linux \texttt{epoll} interface to wait efficiently on the map's file descriptor until the kernel commits new samples or a short polling timeout expires; upon waking, it passes zero-copy pointers for each pending \texttt{pkt\_event} record to the callback and advances the consumer ring offset so the kernel can reclaim the slot.
+
+For each ingested event, the callback converts the 32-bit IPv4 source address between network and host byte orders (\texttt{ntohl}/\texttt{htonl}) and applies the base CIDR subnet mask configured via \texttt{-{}-prefix} (\texttt{/32}, \texttt{/24}, or \texttt{/16}) to derive the canonical volumetric entity key.
+The extracted key and monotonic timestamp are evaluated by a polymorphic rate-limiting engine implementing a unified \texttt{RateLimiter} interface across three stateful algorithms:
+\begin{itemize}
+    \item \textbf{Fixed Window (\texttt{FixedWindowLimiter}):} Maintains an integer counter and window start timestamp per key, enforcing \texttt{-{}-rate} within discrete intervals of duration \texttt{-{}-window}.
+    \item \textbf{Token Bucket (\texttt{TokenBucketLimiter}):} Stores a floating-point token balance and last-update timestamp per key, replenishing tokens continuously at \texttt{-{}-rate} up to burst capacity \texttt{-{}-burst}, accommodating legitimate parallel browser asset bursts while bounding sustained throughput.
+    \item \textbf{Sliding Window (\texttt{SlidingWindowLimiter}):} Tracks previous and current window counters over \texttt{-{}-window}, applying linear weighted interpolation to enforce \texttt{-{}-rate} without boundary-burst artifacts.
+\end{itemize}
+
+\subsection{Hybrid L7 HTTP Behavioral Scoring and Fast-Path Management}
+\label{subsec:l7_scoring}
+
+Because modern web scrapers frequently distribute requests below volumetric rate limits, \texttt{xdpraetord} pairs L3/L4 rate policing with a lightweight HTTP behavioral analyzer maintained in an in-memory per-IP table (\texttt{ip\_behavior\_table\_}). Whenever a \texttt{pkt\_event} carries a valid HTTP request line in its 512-byte sample, the daemon parses the method, URI path, \texttt{User-Agent}, and \texttt{Referer} headers to update an \texttt{IpBehaviorState} record tracking total requests, static asset ratio (e.g., \texttt{.css}, \texttt{.js}, \texttt{.png}, \texttt{/themes/}), distinct user agents, inter-arrival time variance, and cumulative suspicion score:
+
+\begin{itemize}
+    \item \textbf{Behavioral Risk Signals:} Suspicion points are accumulated when a client exhibits explicit automation signatures (e.g., \texttt{curl}, \texttt{python-requests}, \texttt{scrapy}, headless browser tokens), probes \texttt{/robots.txt} followed by expensive search or repository endpoints (\texttt{/discover}, \texttt{/browse}, \texttt{/search}, \texttt{/oai/}), polls feeds without loading static assets, or exhibits robotic inter-arrival periodicity (low coefficient of variation $\text{CV}_{\text{IAT}} < 0.35$). Once the cumulative score reaches the decision threshold ($\text{score} \ge 4$), the source IP is flagged for blocking and immediately evicted from \texttt{trusted\_ips}.
+    \item \textbf{CAPTCHA Rendering Grace Period:} When an unverified client is redirected to an application challenge page (\texttt{/error\_pages/captcha.html}), legitimate browsers automatically fetch accompanying stylesheet and script assets within milliseconds, whereas automated scripts either halt or continue querying content endpoints. XDPraetor grants a 600~ms observation grace window before penalizing CAPTCHA triggers, eliminating false positives on human users undergoing verification.
+    \item \textbf{Fast-Path Promotion (\texttt{trusted\_ips}):} Clients demonstrating legitimate browser behavior---such as loading static web assets or exhibiting multi-user CGNAT signatures ($\ge 3$ distinct user agents with static asset ratio $\ge 0.20$) without violating rate limits---are inserted into the kernel \texttt{trusted\_ips} map with a short 15-second lease, offloading subsequent frames from the ring buffer while preserving periodic re-evaluation.
+\end{itemize}
+
+\subsection{Hierarchical CIDR Aggregation and Rule Lifecycle}
+\label{subsec:cidr_lifecycle}
+
+To counter distributed scraping campaigns rotating across adjacent IP addresses within the same network allocation, XDPraetor supports hierarchical prefix promotion (\texttt{/32} $\rightarrow$ \texttt{/24} $\rightarrow$ \texttt{/16}). Figure~\ref{fig:cidr_flowchart} illustrates the decision workflow executed whenever a new host block is triggered and during periodic TTL maintenance.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{0.92\textwidth}{!}{%
+    \begin{tikzpicture}[
+        node distance=0.45cm and 0.9cm,
+        term/.style={rectangle, draw=black!75, fill=gray!12, rounded corners=6pt, minimum height=0.58cm, minimum width=3.4cm, align=center, font=\scriptsize},
+        proc/.style={rectangle, draw=black!75, fill=blue!5, rounded corners=2pt, minimum height=0.62cm, minimum width=4.1cm, align=center, font=\scriptsize},
+        wait/.style={rectangle, draw=black!75, fill=orange!10, rounded corners=2pt, minimum height=0.58cm, minimum width=4.1cm, align=center, font=\scriptsize},
+        dec/.style={diamond, draw=black!75, fill=yellow!12, aspect=2.4, inner sep=1pt, align=center, font=\scriptsize},
+        arrow/.style={-{Stealth[scale=0.8]}, thick}
+    ]
+        \node[term] (start) {Bot Detected (L7 Score or Rate Limit)};
+        \node[proc, below=of start] (base) {Derive Base Prefix \texttt{P} from \texttt{-{}-prefix} (\texttt{/32}, \texttt{/24}, or \texttt{/16})\\\& Evict Host from \texttt{trusted\_ips}};
+        \node[dec, below=of base] (canprom) {\texttt{P.prefixlen > 16}?\\(Promotion Eligible)};
+        \node[dec, below=of canprom] (thresh) {Blocked Children in Parent\\(\texttt{/24} or \texttt{/16}) $\ge$ \texttt{-{}-promote-threshold}?};
+        \node[dec, below=of thresh] (allowchk) {Parent Subnet Overlaps\\\texttt{allowlist}?};
+        \node[proc, below=of allowchk] (prom) {Consolidate Children into Parent (\texttt{/24} or \texttt{/16})\\(Re-evaluate \texttt{/24} $\rightarrow$ \texttt{/16} if Promoted to \texttt{/24})};
+        \node[proc, right=1.2cm of allowchk, minimum width=3.0cm] (keep) {Retain Current\\Prefix \texttt{P}};
+        \node[proc, below=of prom] (ins) {Insert Rule \texttt{P} into Kernel \texttt{blocklist}\\with Expiration \texttt{expires\_at = now + TTL}};
+        \node[wait, below=of ins] (wait) {Periodic TTL Maintenance Loop\\(Async Wait until \texttt{now >= expires\_at})};
+        \node[proc, below=of wait] (ttl) {Delete Expired BPF Entry from \texttt{blocklist}\\\& Reset \texttt{IpBehaviorState.blocked = false}};
+
+        \draw[arrow] (start) -- (base);
+        \draw[arrow] (base) -- (canprom);
+        \draw[arrow] (canprom) -- node[left, font=\tiny]{Yes} (thresh);
+        \draw[arrow] (canprom.east) -| node[pos=0.2, above, font=\tiny]{No (\texttt{/16})} (keep.north);
+        \draw[arrow] (thresh) -- node[left, font=\tiny]{Yes} (allowchk);
+        \draw[arrow] (thresh.east) -| node[pos=0.2, above, font=\tiny]{No} (keep.north);
+        \draw[arrow] (allowchk) -- node[left, font=\tiny]{No} (prom);
+        \draw[arrow] (allowchk) -- node[above, font=\tiny]{Yes} (keep);
+        \draw[arrow] (prom) -- (ins);
+        \draw[arrow] (keep.south) |- (ins.east);
+        \draw[arrow, dashed] (ins) -- (wait);
+        \draw[arrow] (wait) -- (ttl);
+    \end{tikzpicture}%
+    }
+    \vspace{4pt}
+    \caption{Flowchart of base prefix selection, hierarchical CIDR promotion (\texttt{/32} $\rightarrow$ \texttt{/24} $\rightarrow$ \texttt{/16}), allowlist overlap verification, and asynchronous TTL expiration.}
+    \label{fig:cidr_flowchart}
+\end{figure}
+
+As traced in Figure~\ref{fig:cidr_flowchart}, whenever a host triggers a block via either L7 behavioral scoring or volumetric policing, \texttt{xdpraetord} derives the base CIDR key $P$ from \texttt{-{}-prefix} and immediately evicts the source IP from \texttt{trusted\_ips} to revoke any active fast-path lease. The policy engine then evaluates three sequential promotion gates: whether $P$ is eligible for aggregation (\texttt{prefixlen > 16}), whether the count of blocked child entries within the candidate parent subnet reaches \texttt{-{}-promote-threshold}, and whether the parent prefix is free of \texttt{allowlist} overlaps. If all checks pass, child rules are consolidated into the parent subnet---triggering a cascading re-evaluation from \texttt{/24} to \texttt{/16} whenever a \texttt{/32} block is promoted---before inserting the final rule $P$ into the kernel \texttt{blocklist} with expiration \texttt{now + TTL}. Finally, as indicated by the dashed transition at the bottom of the flowchart, an asynchronous maintenance loop periodically sweeps entries once \texttt{now >= expires\_at}, removing expired rules from the kernel map and resetting \texttt{IpBehaviorState.blocked} in user space.
+
+Rule lifecycle management enforces three operational invariants:
+\begin{enumerate}
+    \item \textbf{Allowlist Overlap Protection:} Before promoting any prefix to \texttt{/24} or \texttt{/16}, \texttt{xdpraetord} verifies that the candidate subnet does not overlap with any prefix registered in the \texttt{allowlist}, preventing collateral blocking of verified crawlers.
+    \item \textbf{TTL-Based Expiration:} Dynamically inserted \texttt{blocklist} rules expire automatically after \texttt{-{}-ttl} seconds, ensuring dynamic ISP address reassignments do not suffer permanent denial of service.
+    \item \textbf{State Synchronization on Unblock:} When a rule expires and is deleted from the kernel \texttt{blocklist}, the maintenance routine clears the corresponding \texttt{blocked} flag in \texttt{ip\_behavior\_table\_} so that persistent scrapers resuming activity after TTL expiration are immediately re-blocked.
+\end{enumerate}
+
+\subsection{Daemon Initialization and Configuration Examples}
+
+To allow reproducible evaluation across topologies and policing strategies without recompilation, \texttt{xdpraetord} exposes a GNU-style command-line interface summarized in Table~\ref{tab:cli_flags}.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Available command-line initialization parameters for \texttt{xdpraetord}.}
+    \label{tab:cli_flags}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lllp{7.6cm}}
+        \hline
+        \textbf{Flag} & \textbf{Argument} & \textbf{Default} & \textbf{Description} \\
+        \hline
+        \texttt{-{}-iface} & \texttt{<name>} & Required & Network interface name (e.g., \texttt{eth0}, \texttt{veth0}) where the XDP hook is attached. \\
+        \texttt{-{}-algo} & \texttt{<type>} & \texttt{token} & Active policing algorithm: \texttt{fixed}, \texttt{token}, or \texttt{sliding}. \\
+        \texttt{-{}-prefix} & \texttt{<16|24|32>} & \texttt{32} & Base CIDR mask length (\texttt{/32}, \texttt{/24}, or \texttt{/16}) used to group source addresses. \\
+        \texttt{-{}-rate} & \texttt{<limit>} & \texttt{50} & Maximum allowed arrival rate (packets per window or token replenishment rate per second). \\
+        \texttt{-{}-burst} & \texttt{<tokens>} & \texttt{100} & Maximum bucket capacity $B$ for short traffic bursts (applicable to \texttt{-{}-algo token}). \\
+        \texttt{-{}-window} & \texttt{<sec>} & \texttt{1} & Evaluation interval duration in seconds (applicable to \texttt{fixed} and \texttt{sliding}). \\
+        \texttt{-{}-promote-threshold} & \texttt{<count>} & \texttt{4} & Distinct blocked child entries required to promote \texttt{/32} $\rightarrow$ \texttt{/24} or \texttt{/24} $\rightarrow$ \texttt{/16}. \\
+        \texttt{-{}-ttl} & \texttt{<sec>} & \texttt{300} & Time-To-Live duration in seconds before dynamic \texttt{blocklist} rules expire automatically. \\
+        \texttt{-{}-allowlist} & \texttt{<path>} & None & Path to a plain-text file listing trusted CIDR prefixes preloaded into the kernel \texttt{allowlist}. \\
+        \texttt{-{}-audit-log} & \texttt{<path>} & \texttt{audit.jsonl} & Output file path for the structured \texttt{.jsonl} audit trail and periodic telemetry snapshots. \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+The following examples illustrate how initialization flags configure XDPraetor for distinct operational and experimental workloads:
+
+\begin{enumerate}
+    \item \textbf{Per-Host Token Bucket with Hybrid L7 Mitigation (Production Baseline):}
+\begin{verbatim}
+sudo ./xdpraetord --iface eth0 --algo token --prefix 32 \
+    --rate 20 --burst 50 --ttl 300 \
+    --allowlist /etc/xdpraetor/crawlers.txt
+\end{verbatim}
+    Attaches \texttt{xdpraetor\_inspect} in native driver mode to \texttt{eth0} at \texttt{/32} granularity, allowing short bursts of up to 50 packets while bounding sustained arrival rates to 20 packets/s alongside L7 HTTP behavioral scoring and a 300-second block TTL.
+
+    \item \textbf{Distributed Subnet Mitigation with Custom Audit Logging:}
+\begin{verbatim}
+sudo ./xdpraetord --iface eth0 --algo sliding --prefix 32 \
+    --rate 30 --window 10 --promote-threshold 4 --ttl 600 \
+    --allowlist /etc/xdpraetor/crawlers.txt \
+    --audit-log /var/log/xdpraetor/campaign_audit.jsonl
+\end{verbatim}
+    Evaluates traffic under a 10-second Sliding Window (\texttt{--algo sliding --window 10}) capped at 30 packets per window and consolidates \texttt{/32} blocks into parent \texttt{/24} rules once 4 distinct sibling hosts are flagged, persisting transitions to \texttt{campaign\_audit.jsonl}.
+
+    \item \textbf{Subnet-Level Fixed Window Evaluation in a Virtual Testbed:}
+\begin{verbatim}
+sudo ./xdpraetord --iface veth0 --algo fixed --prefix 24 \
+    --rate 100 --window 1 --ttl 60 \
+    --audit-log ./testbed_fixed.jsonl
+\end{verbatim}
+    Binds XDP to a virtual Ethernet interface (\texttt{veth0}) inside an isolated network namespace, aggregating traffic at \texttt{/24} granularity under a 1-second Fixed Window capped at 100 packets/s.
+\end{enumerate}
+
+\section{Structured Audit Trail and Observability}
+
+Because network auditing constitutes the primary objective of XDPraetor, all policy decisions and traffic metrics are persisted to a structured \texttt{.jsonl} audit file configured via \texttt{-{}-audit-log} (defaulting to \texttt{audit.jsonl}). To prevent disk I/O latency from stalling packet-event consumption, log serialization is handled by an asynchronous background writer fed through a thread-safe queue.
+
+The audit trail captures two complementary classes of records:
+\begin{itemize}
+    \item \textbf{Immediate State-Transition Events:} Triggered whenever a source entity changes enforcement state (\texttt{BLOCK}, \texttt{UNBLOCK} upon \texttt{-{}-ttl} expiration or manual override, and \texttt{ALLOW}), recording an ISO-8601 timestamp, target IP/CIDR prefix, active \texttt{--algo} identifier, detection reason or observed rate, and configured TTL:
+\begin{verbatim}
+{"ts":"2026-11-24T09:14:22.418Z","event":"BLOCK",
+ "target":"198.51.100.42/32","algo":"token",
+ "reason":"zero_static_assets;repeated_expensive_queries",
+ "ttl":300}
+\end{verbatim}
+    \item \textbf{Periodic Telemetry Snapshots:} Emitted at fixed 1-second intervals by aggregating per-CPU counters across all online cores from \texttt{audit\_map}, per-rule drop statistics from the \texttt{blocklist} LPM Trie, and individual host hit counts from \texttt{dropped\_ips}:
+\begin{verbatim}
+{"ts":"2026-11-24T09:14:23.000Z","event":"SNAPSHOT",
+ "rx_packets":14820,"passed_packets":11290,
+ "dropped_packets":3530,"active_blocks":3}
+\end{verbatim}
+\end{itemize}
+
+\section{Runtime Administration and Interactive CLI}
+
+Concurrently with packet polling and rule maintenance, \texttt{xdpraetord} spawns a dedicated interactive Command-Line Interface (CLI) thread. Shared Control Plane state is synchronized via a \texttt{std::mutex} to prevent data races during runtime inspection or reconfiguration, while unsolicited console prints are suppressed during normal operation so administrators can issue commands cleanly:
+\begin{itemize}
+    \item \texttt{stats}: Queries and consolidates per-CPU eBPF maps on demand, displaying real-time RX, passed, and dropped packet/byte totals alongside ring buffer utilization.
+    \item \texttt{audit [N]}: Reads and formats the most recent $N$ structured events from the active \texttt{.jsonl} audit file.
+    \item \texttt{rules}: Lists all active \texttt{allowlist} and \texttt{blocklist} CIDR entries currently loaded in the kernel LPM Tries, along with their remaining \texttt{-{}-ttl} timers and live per-rule \texttt{dropped\_packets} and \texttt{dropped\_bytes} counters.
+    \item \texttt{allow <ip/cidr>}, \texttt{block <ip/cidr> [ttl]}, and \texttt{unblock <ip/cidr>}: Enables immediate manual insertion or removal of IPv4 addresses or CIDR subnets in the kernel access-control maps, logging the administrative override directly to the \texttt{.jsonl} audit trail.
+\end{itemize}
+%==============================================================================
+% Chapters 5 & 6 (Structure ready for experimental results and final conclusion)
+%==============================================================================
+%==============================================================================
+% Chapter 5: Implementation and Experimental Validation
+%==============================================================================
+\chapter{Implementation and Experimental Validation}
+\label{chap:evaluation}
+
+This chapter details the prototype implementation of XDPraetor, the isolated experimental testbed driven by production access logs from the UFRGS LUME digital repository, and the empirical evaluation conducted across four experimental batteries. Sections~\ref{sec:impl_toolchain} and~\ref{sec:exp_methodology} describe the software toolchain, testbed isolation, ground-truth labeling pipeline, and evaluation metrics. Sections~\ref{sec:exp_scale_ttl}, \ref{sec:exp_algorithms}, and~\ref{sec:exp_cidr} evaluate detection accuracy, packet mitigation efficiency, policing algorithm trade-offs, and CIDR aggregation behavior. Finally, Section~\ref{sec:exp_overhead} outlines the systemic overhead and Energy-Delay Product (EDP) comparison against traditional Linux kernel filters (\texttt{iptables} and \texttt{nftables}).
+
+\section{Prototype Implementation and Toolchain}
+\label{sec:impl_toolchain}
+
+The XDPraetor prototype was developed, built, and evaluated on a host system equipped with an 11th~Generation Intel\textsuperscript{\textregistered} Core\texttrademark{} i3-1115G4 processor (2~physical cores, 4~hardware threads, base frequency of 3.00~GHz up to 4.10~GHz, 6~MiB L3 cache, \texttt{x86\_64} architecture) supporting Intel Running Average Power Limit (RAPL) package energy counters (\texttt{package-0}) and 12~GB of DDR4 RAM (11~GiB usable).
+
+\begin{itemize}
+    \item \textbf{In-Kernel XDP Data Plane (\texttt{xdpraetor\_inspect.bpf.c}):} Implemented in restricted C and compiled into eBPF bytecode using \textbf{Clang/LLVM~22.1.8} (\texttt{-O2 -target bpf}). To achieve Compile Once--Run Everywhere (CO-RE) portability without depending on fragmented distribution kernel header packages, all kernel structures, map definitions, and helper prototypes are sourced from a unified \texttt{vmlinux.h} header generated directly from the host kernel via \texttt{bpftool} (v7.6.0) using \texttt{bpftool btf dump file /sys/kernel/btf/vmlinux format c}.
+    \item \textbf{User-Space Control Plane (\texttt{xdpraetord}):} Implemented in modern \textbf{C++17} and linked against \texttt{libbpf} (v1.6.3) and \texttt{libelf}. At build time, \texttt{bpftool gen skeleton} translates the compiled eBPF object file into a strongly typed C header skeleton (\texttt{xdpraetor\_inspect.skel.h}), enabling \texttt{xdpraetord} to load bytecode, attach the XDP hook in native driver mode (\texttt{XDP\_FLAGS\_DRV\_MODE}), and obtain file descriptors for shared maps cleanly at startup.
+\end{itemize}
+
+\section{Experimental Methodology and Testbed}
+\label{sec:exp_methodology}
+
+\subsection{Isolated Network Namespace Testbed}
+
+To evaluate XDPraetor deterministically without external network jitter or risk to production services, all experiments were executed inside an isolated virtual network topology built using Linux Network Namespaces (\texttt{ip netns}) and a virtual Ethernet (\texttt{veth}) pair:
+
+\begin{itemize}
+    \item \textbf{Traffic Generator Namespace (\texttt{ns\_test}):} Hosts the client endpoint (\texttt{veth\_cli}), running the temporal trace-replay engine to inject raw Ethernet frames into the virtual link.
+    \item \textbf{Server Namespace / Host Endpoint (\texttt{veth\_srv}, \texttt{10.0.0.1}):} Hosts the XDPraetor inspection hook attached in native driver mode (\texttt{XDP\_FLAGS\_DRV\_MODE}) alongside the \texttt{xdpraetord} control daemon. Because the Linux \texttt{veth} driver natively supports XDP prior to \texttt{sk\_buff} allocation, incoming frames traverse the exact driver-level hook path executed on physical NICs.
+\end{itemize}
+
+\subsection{Production Workload and Offline Ground-Truth Labeling}
+
+To ensure realistic behavioral diversity---including interactive human browsing sessions, academic search queries, well-behaved search engine indexers, and evasive scrapers---the evaluation workload was derived from production NGINX access logs of the \textbf{LUME Digital Repository} at UFRGS (\texttt{lume.ufrgs.br}, powered by DSpace). Three contiguous IPv4 trace slices of increasing temporal duration were extracted:
+\begin{enumerate}
+    \item \textbf{\texttt{log3}:} 9,817 requests spanning approximately 7 minutes of production traffic (3,892 unique IPv4 addresses: 887 \texttt{BOT} and 3,005 non-malicious).
+    \item \textbf{\texttt{log4}:} 44,231 requests spanning 30 minutes of production traffic (14,754 unique IPv4 addresses: 3,697 \texttt{BOT} and 11,057 non-malicious).
+    \item \textbf{\texttt{log5}:} 153,489 requests spanning 120 minutes of production traffic (38,016 unique IPv4 addresses: 12,607 \texttt{BOT} and 25,409 non-malicious, comprising 18,153 \texttt{HUMAN}, 4,139 \texttt{GOOD\_CRAWLER}, and 3,117 \texttt{GREY\_BOT}).
+\end{enumerate}
+
+Because raw web server logs lack ground-truth annotations, an offline behavioral classifier (\texttt{classify\_lume.py}) was implemented to label every unique IPv4 source across the complete trace window. Following established web robot detection methodology in server access logs \cite{doran2011web, xie2009, jazi2017, lagopoulos2018web}, the script executes a two-pass analytical pipeline over parsed NGINX fields (client IP, timestamp, HTTP method, URI, server response status code, payload size, \texttt{Referer}, and \texttt{User-Agent}):
+
+\begin{itemize}
+    \item \textbf{Pass 1 (Per-Entity and Subnet Feature Extraction):} For each unique IPv4 address, the classifier computes its total HTTP request count ($N$), active session duration $\Delta t = \max(1.0, t_{\max} - t_{\min})$, average request rate ($N/\Delta t$), 1-second peak arrival rate, and the inter-arrival time coefficient of variation ($\text{CV}_{\text{IAT}} = \sigma_{\text{IAT}} / \mu_{\text{IAT}}$). Defined as the ratio between the standard deviation ($\sigma_{\text{IAT}}$) and the mean ($\mu_{\text{IAT}}$) of the time intervals separating consecutive requests, $\text{CV}_{\text{IAT}}$ quantifies arrival regularity---where values near zero indicate strictly periodic, machine-paced polling, whereas higher values reflect irregular human reading and navigation delays (evaluated on sources with $N \ge 4$ requests spanning more than $2.0\text{ s}$ so that at least three inter-arrival intervals exceed NGINX's 1-second timestamp resolution). At the application layer, it extracts the \textit{static asset ratio} (fraction of requests fetching \texttt{.css}, \texttt{.js}, fonts, or images under \texttt{/themes/} and \texttt{/error\_pages/}), requests to \texttt{/robots.txt} \cite{koster2022rfc9309}, queries targeting computationally expensive or disallowed DSpace endpoints (\texttt{/discover}, \texttt{/browse}, \texttt{/search}, \texttt{/oai/}, \texttt{/password-login}, \texttt{/register}, and \texttt{show=full}), HTTP \texttt{302} redirects toward \texttt{/error\_pages/captcha.html} versus subsequent rendering of CAPTCHA page assets, and automated \texttt{/feed/} or \texttt{/oai/} polling (including self-referential or plain \texttt{http://} \texttt{Referer} anomalies). Simultaneously, it identifies multi-user NAT/CGNAT gateways ($\ge 3$ distinct user agents with asset ratio $\ge 0.20$), verifies official search engine crawlers (Googlebot, Bingbot, Applebot, and DuckDuckBot) by cross-checking both \texttt{User-Agent} tokens and official IPv4 CIDR allocations, and counts suspicious zero-asset peers within each \texttt{/24} subnet.
+    \item \textbf{Pass 2 (Weighted Behavioral Scoring and Class Assignment):} Each IP is assigned to one of four mutually exclusive ground-truth classes summarized in Table~\ref{tab:gt_taxonomy}:
+    \begin{enumerate}
+        \item \textbf{\texttt{GOOD\_CRAWLER}:} Verified search engine crawlers matching official CIDR prefixes and keeping expensive/disallowed queries $\le 25\%$ of non-\texttt{robots.txt} requests, as well as declared academic repository indexers (\texttt{SemanticScholarBot}, \texttt{OpenAlex}, \texttt{Unpaywall}, \texttt{CORE}, and \texttt{OAI-PMH}) operating at $\le 2.0\text{ req/s}$.
+        \item \textbf{\texttt{HUMAN} ($\text{score} \le 0$ or NAT-protected):} Multi-user NAT gateways are protected directly, while individual hosts accumulate negative (human) evidence by rendering CAPTCHA assets ($-4$), maintaining a high static asset ratio $\ge 0.25$ ($-4$), or exhibiting irregular human think-time bursts ($\text{CV}_{\text{IAT}} > 1.0$ with asset ratio $> 0.10$, $-2$).
+        \item \textbf{\texttt{BOT} ($\text{score} \ge 4$):} Aggressive or evasive automated clients accumulating positive suspicion points from explicit CLI/automation user agents or missing headers ($+4$), probing \texttt{/robots.txt} followed by disallowed/expensive queries ($+4$), feed polling with forged/self-referential \texttt{Referer} headers ($+4$), triggering CAPTCHA redirects without loading CAPTCHA assets ($+3$), periodic machine-like arrival intervals ($\text{CV}_{\text{IAT}} < 0.35$ for $N \ge 5$, $+3$), zero static assets across $N \ge 3$ requests ($+2$), repeated expensive queries with low asset ratio ($+2$), automated feed polling ($+2$), or coordinated activity across $\ge 3$ zero-asset peers in the same \texttt{/24} block ($+2$) \cite{jazi2017, fastly2025}.
+        \item \textbf{\texttt{GREY\_BOT} ($1 \le \text{score} \le 3$):} Low-volume automated probes or single-signal anomalies lacking sufficient evidence to confirm sustained scraping.
+    \end{enumerate}
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption[Offline ground-truth classification taxonomy and binary evaluation mapping.]{Offline ground-truth classification taxonomy produced by \texttt{classify\_lume.py} and binary evaluation mapping.}
+\label{tab:gt_taxonomy}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llp{6.6cm}l}
+\toprule
+\textbf{Class} & \textbf{Rule / Score} & \textbf{Primary Defining Criteria (Offline)} & \textbf{Eval. Role} \\
+\midrule
+\texttt{GOOD\_CRAWLER} & CIDR + UA match & Official search engine IPv4 CIDR + UA ($\le 25\%$ costly paths) or declared academic crawler ($\le 2\text{ req/s}$). & Negative \\
+\texttt{HUMAN} & NAT or $\text{score} \le 0$ & Multi-UA NAT gateway ($\ge 3$ UAs, $\ge 20\%$ assets), CAPTCHA asset rendering ($-4$), high asset ratio ($-4$), bursty IAT ($-2$). & Negative \\
+\texttt{GREY\_BOT} & $1 \le \text{score} \le 3$ & Ambiguous single-signal probes (e.g., zero assets over $N \ge 3$ or isolated costly queries without strong automation proof). & Negative \\
+\texttt{BOT} & $\text{score} \ge 4$ & CLI/headless UA ($+4$), \texttt{robots.txt} violation ($+4$), forged feed \texttt{Referer} ($+4$), unrendered CAPTCHA ($+3$), periodic IAT ($+3$). & Positive \\\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Crucially, the offline labeling pipeline avoids evaluation circularity through an explicit \textit{information asymmetry} relative to XDPraetor's online runtime: \texttt{classify\_lume.py} operates retrospectively across the entire trace with full visibility into server-side HTTP response status codes (such as \texttt{302} CAPTCHA challenges), complete \texttt{Referer} headers, and post-hoc \texttt{/24} subnet peer counts, whereas \texttt{xdpraetord} must classify flows causally in real time using only incoming packet headers and the first 512 bytes of client requests. For the binary classification evaluation detailed in Section~\ref{subsec:eval_metrics}, \texttt{BOT} constitutes the positive (malicious) class, whereas \texttt{HUMAN}, \texttt{GOOD\_CRAWLER}, and ambiguous \texttt{GREY\_BOT} entities are grouped into the negative (non-malicious) class. Accounting for every unique IPv4 address in the trace under this partition ensures a conservative evaluation that avoids inflating detection rates on borderline, low-volume probes.
+
+\subsection{End-to-End Replay and Evaluation Pipeline}
+
+Then we have the online testbed execution and post-run evaluation process, in two distinct phases:
+
+\begin{enumerate}
+    \item \textbf{Temporal Trace Replay (\texttt{replay\_lume.py}):} Operating directly over the raw NGINX access log slices, a custom packet injector reconstructs HTTP/1.1 requests from each log entry, preserving source IPv4 addresses, timestamps, HTTP methods, URIs, and \texttt{User-Agent} headers, and transmits raw Ethernet/IPv4/TCP frames over an \texttt{AF\_PACKET} socket bound to \texttt{veth\_cli}. Reconstructed TCP segments are capped at the standard 1,460-byte Maximum Segment Size (MSS) to respect the 1,500-byte Ethernet MTU while preserving the 512-byte HTTP header window inspected by XDPraetor (which is initialized with official published search-engine CIDR allocations from Google, Bing, and Apple via \texttt{-{}-allowlist}). To make multi-hour trace experiments tractable while preserving relative inter-arrival distributions, traces in Batteries~1--3 were replayed using a uniform time-compression factor of $\alpha = 5.0\times$ (\texttt{-{}-speed 5.0}), under which a 30-minute trace executes in 360~s, a 120-minute trace executes in 1,440~s, \texttt{-{}-rate 5} requests/s corresponds to 1~req/s in real time, and \texttt{-{}-ttl 120} corresponds to 10 minutes of real-world enforcement.
+    \item \textbf{Post-Replay Audit Trail Cross-Referencing:} Upon replay completion, the online execution is linked to the offline ground-truth output (\texttt{ground\_truth.json} generated by \texttt{classify\_lume.py}) by an evaluation script that cross-references all \texttt{BLOCK} transitions recorded in \texttt{xdpraetord}'s \texttt{audit.jsonl} trail to compute per-entity confusion matrices and packet drop rates.
+\end{enumerate}
+
+\subsection{Evaluation Metrics}
+\label{subsec:eval_metrics}
+
+Based on the binary ground-truth mapping defined in Section~\ref{sec:exp_methodology}, mitigation effectiveness is quantified at the unique IPv4 entity level via True Positives ($TP$, positive \texttt{BOT} entities blocked), False Positives ($FP$, negative non-malicious entities blocked, broken down into human hosts $H$ and benign crawlers $C$, with ambiguous \texttt{GREY\_BOT} blocks tracked separately), True Negatives ($TN$, negative entities preserved), and False Negatives ($FN$, positive \texttt{BOT} entities not blocked), yielding:
+\begin{equation}
+\begin{gathered}
+\text{Precision} = \frac{TP}{TP + FP}, \qquad
+\text{Recall} = \frac{TP}{TP + FN}, \\[6pt]
+\text{F1-Score} = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}, \qquad
+\text{FPR} = \frac{FP}{FP + TN}
+\end{gathered}
+\label{eq:eval_metrics}
+\end{equation}
+
+Within the context of XDPraetor's mitigation workload, each metric captures a distinct operational property:
+\begin{itemize}
+    \item \textbf{Precision:} Quantifies the trustworthiness of XDPraetor's enforcement decisions---that is, the fraction of all blocked IP entities that are genuinely abusive scrapers (\texttt{BOT}). High precision indicates that dynamically installed \texttt{XDP\_DROP} rules rarely penalize legitimate visitors.
+    \item \textbf{Recall:} Measures detection completeness (sensitivity), representing the fraction of all actual \texttt{BOT} entities in the trace that XDPraetor successfully detects and blocks before or during scraping activity. High recall confirms that both high-rate bursts and low-and-slow HTTP scrapers are effectively contained rather than slipping through undetected.
+    \item \textbf{F1-Score:} Computes the harmonic mean between Precision and Recall, summarizing overall classification balance in a single metric when weighing aggressive bot containment against strict user preservation.
+    \item \textbf{False Positive Rate (FPR):} Quantifies collateral disruption across the legitimate user population, measuring the fraction of all non-malicious entities (\texttt{HUMAN}, \texttt{GOOD\_CRAWLER}, and \texttt{GREY\_BOT}) erroneously blocked by the system. In an institutional repository environment, keeping FPR near zero is critical to ensure uninterrupted access for human researchers, shared CGNAT gateways, and authorized search-engine indexers.
+\end{itemize}
+
+In addition to per-entity accuracy, packet-level mitigation efficiency is measured by the total fraction of incoming packets discarded directly by the XDP Data Plane (\texttt{XDP\_DROP}). To distinguish kernel map footprint from rule churn caused by TTL expirations, we report both \textit{Unique Targets} (the number of distinct IPv4 or CIDR entries blocked at least once, which equals $TP + FP$ under \texttt{/32} enforcement) and \textit{\texttt{BLOCK} Events} (the cumulative count of \texttt{BLOCK} rule insertions recorded in \texttt{audit.jsonl} over the trace duration).
+
+\section{Experiment 1: Detection Efficacy, Temporal Scale, and TTL Retention}
+\label{sec:exp_scale_ttl}
+
+The first experimental battery evaluates XDPraetor across three real-world traffic slices of increasing duration (\texttt{log3}, \texttt{log4}, and \texttt{log5}) and examines the impact of rule retention duration (\texttt{-{}-ttl 120} vs.\ \texttt{-{}-ttl 400}) under deterministic per-host policing (\texttt{-{}-algo token -{}-prefix 32 -{}-rate 5 -{}-burst 20}, with CIDR promotion disabled via \texttt{-{}-promote-threshold 999}). Table~\ref{tab:bateria1_escala_ttl} consolidates the classification and packet mitigation results.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.2}
+\caption{Detection and mitigation efficacy of XDPraetor across different time windows and TTL values (1~deterministic run per scenario, \texttt{-{}-algo token}, \texttt{-{}-prefix 32}, \texttt{-{}-rate 5}, \texttt{-{}-burst 20}, \texttt{-{}-promote-threshold 999}).}
+\label{tab:bateria1_escala_ttl}
+\makebox[\textwidth][c]{%
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+\textbf{Scenario (Dur./TTL)} & \textbf{RX Req.} & \textbf{Drops (\%)} & \textbf{Targets} & \textbf{TP} & \textbf{FN} & \textbf{FP (H/C)\textsuperscript{*}} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{FPR} \\
+\midrule
+\texttt{log3} ($\approx$7m / 120s)  & 9,817   & 2,206 (22.47\%)  & 865    & 861    & 26  & 4 (4/0)   & 99.54\% & 97.07\% & 98.29\% & 0.13\% \\
+\texttt{log4} (30m / 120s)          & 44,231  & 10,276 (23.23\%) & 3,226  & 3,206  & 491 & 20 (20/0) & 99.38\% & 86.72\% & 92.62\% & 0.18\% \\
+\texttt{log5} (120m / 120s)         & 153,489 & 38,018 (24.77\%) & 12,051 & 11,960 & 647 & 91 (91/0) & 99.24\% & 94.87\% & 97.01\% & 0.36\% \\
+\texttt{log5} (120m / 400s)         & 153,488 & 41,171 (26.82\%) & 12,097 & 12,006 & 601 & 91 (91/0) & 99.25\% & 95.23\% & 97.20\% & 0.36\% \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{3pt}
+\parbox{\textwidth}{\scriptsize \textsuperscript{*}Breakdown of False Positives by ground-truth subclass: \textbf{H} = Humans (\texttt{HUMAN}); \textbf{C} = Benign crawlers (\texttt{GOOD\_CRAWLER}). No \texttt{GREY\_BOT} entries were blocked.}
+\end{table}
+
+Across all evaluated scenarios, Precision remained above \textbf{99.24\%}, the F1-Score ranged between \textbf{92.62\%} and \textbf{98.29\%}, and the False Positive Rate (FPR) stayed at or below \textbf{0.36\%}. Across all 25,409 non-malicious client IPs evaluated in \texttt{log5}, \textbf{zero} legitimate academic crawlers (\texttt{GOOD\_CRAWLER}) or \texttt{GREY\_BOT} entries were blocked, confirming the effectiveness of \texttt{LPM\_TRIE} allowlist enforcement and the 600~ms CAPTCHA asset-rendering grace period. Three experimental behaviors stand out in this evaluation:
+
+\begin{enumerate}
+    \item \textbf{Amortization of Initial Inspection Overhead ($1 - k/N$):} Keeping the retention window fixed at \texttt{-{}-ttl 120}, the overall proportion of packets discarded via \texttt{XDP\_DROP} grew monotonically from \textbf{22.47\%} (\texttt{log3}) to \textbf{23.23\%} (\texttt{log4}) and \textbf{24.77\%} (\texttt{log5}). Because XDPraetor starts with no pre-populated blocklists, each previously unseen suspicious IP requires at least $k \approx 2$ initial packets to accumulate behavioral evidence ($\text{score} \ge 4$) prior to insertion into the \texttt{LPM\_TRIE} map (yielding a theoretical maximum droppable fraction of $(N - k)/N$ for a session of length $N$). Over longer sessions, this initial discovery cost is amortized across a larger volume of subsequent requests.
+    \item \textbf{Impact of Single-Request Bots on False Negatives:} The localized dip in global Recall on \texttt{log4} (\textbf{86.72\%}, compared to \textbf{97.07\%} on \texttt{log3} and \textbf{94.87\%} on \texttt{log5}) stems from a higher concentration of isolated single-packet accesses within that slice: $465$ of the $491$ false negatives in \texttt{log4} ($94.7\%$, or $12.58\%$ of all $3,697$ bots) issued only a single request across the entire trace (versus $19/26$ in \texttt{log3} and $474/601$ in \texttt{log5}). Because no second packet arrives to be discarded after an isolated single-request access ($N = 1$), the effective Recall over multi-request bots ($N \ge 2$ packets) remained consistently high at \textbf{99.19\%} (\texttt{log3}), \textbf{99.20\%} (\texttt{log4}), and \textbf{98.57\%} (\texttt{log5}).
+    \item \textbf{Effect of Rule Retention Duration (\texttt{-{}-ttl 120} vs.\ \texttt{400}):} In the two-hour trace (\texttt{log5}, 1,440~s under $\alpha = 5.0\times$), increasing \texttt{-{}-ttl} from $120\,\text{s}$ to $400\,\text{s}$ prevents premature rule expiration during intermittent scraping campaigns. This raised total packet drops by \textbf{3,153 packets} ($+8.29\%$, from $38,018$ to $41,171$, or $26.82\%$ of RX traffic) and increased true positives from $11,960$ to $12,006$ ($+46$ unique bots intercepted upon delayed returns, improving Recall from $94.87\%$ to \textbf{95.23\%}), while keeping unique false-positive IPs unchanged at $91$. Notably, the total drop count encompasses all packets matching active entries in the \texttt{LPM\_TRIE} throughout the extended window, and the $1$-packet variance in total received traffic ($153,489$ versus $153,488$) reflects minor queueing loss during raw-socket replay injection over the virtual \texttt{veth} interface.
+\end{enumerate}
+
+\section{Experiment 2: Volumetric Policing Algorithms Comparison}
+\label{sec:exp_algorithms}
+
+To evaluate how the choice of stateful L3/L4 rate-limiting strategy affects burst tolerance and classification accuracy when paired with L7 behavioral scoring, \texttt{log4} was replayed under shared base parameters (\texttt{-{}-prefix 32 -{}-rate 5 -{}-ttl 120 -{}-promote-threshold 999}) while varying \texttt{-{}-algo} across \textit{Token Bucket} (\texttt{-{}-burst 20}), \textit{Fixed Window} (\texttt{-{}-window 1}), and \textit{Sliding Window} (\texttt{-{}-window 1}). Table~\ref{tab:bateria2_algoritmos} presents the comparative metrics.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.2}
+\caption{Comparison of volumetric policing algorithms over \texttt{log4} (30 min, 1~deterministic run per algorithm, \texttt{-{}-prefix 32}, \texttt{-{}-rate 5}, \texttt{-{}-ttl 120}; \texttt{-{}-burst 20} for Token Bucket, \texttt{-{}-window 1} for Fixed/Sliding Window).}
+\label{tab:bateria2_algoritmos}
+\makebox[\textwidth][c]{%
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr}
+\toprule
+\textbf{Algorithm} & \textbf{Drops (\%)} & \textbf{Targets} & \textbf{TP} & \textbf{FN} & \textbf{FP (H/C)} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{FPR} \\
+\midrule
+\textit{Token Bucket}   & 10,276 (23.23\%) & 3,226 & 3,206 & 491 & 20 (20/0) & 99.38\% & 86.72\% & 92.62\% & 0.18\% \\
+\textit{Fixed Window}   & 10,690 (24.17\%) & 3,230 & 3,206 & 491 & 24 (24/0) & 99.26\% & 86.72\% & 92.57\% & 0.22\% \\
+\textit{Sliding Window} & 10,700 (24.19\%) & 3,230 & 3,206 & 491 & 24 (24/0) & 99.26\% & 86.72\% & 92.57\% & 0.22\% \\
+\bottomrule
+\end{tabular*}
+}
+\end{table}
+
+All three configurations yield identical bot detection coverage ($TP = 3,206$, $\text{Recall} = 86.72\%$), indicating that under this workload the detected bot population is governed by the L7 behavioral layer (\textit{Stage~A}) before offending scrapers exhaust volumetric rate limits (indeed, Token Bucket triggered zero \texttt{rate\_limit\_exceeded} events on \texttt{log4}). Operational differences appear instead in burst handling on borderline non-malicious sessions:
+\begin{itemize}
+    \item \textbf{Token Bucket (\texttt{FPR = 0.18\%}):} Consistent with its theoretical burst allowance (\texttt{-{}-burst 20}), Token Bucket accommodates parallel asset-fetch micro-bursts without triggering false blocks, yielding four fewer human false positives ($FP = 20$) and higher Precision (\textbf{99.38\%}) than the window-based limiters.
+    \item \textbf{Fixed and Sliding Window (\texttt{Drops = 24.17\%--24.19\%}):} Both 1-second window limiters penalize short parallel bursts immediately once arrivals exceed 5 packets/s, discarding 414 to 424 more packets at the cost of four additional non-crawler false positives ($FP = 24$, $\text{FPR} = 0.22\%$). Across single runs, the 10-packet difference between Sliding Window (10,700) and Fixed Window (10,690) represents less than 0.1\% of dropped traffic, showing comparable practical behavior under this trace; isolating pure volumetric sensitivity via L7 ablation remains a natural extension for future work.
+\end{itemize}
+
+\section{Experiment 3: CIDR Prefix Aggregation and Promotion Thresholds}
+\label{sec:exp_cidr}
+
+Table~\ref{tab:bateria3_granularidade} evaluates the trade-off between prefix consolidation within the \texttt{LPM\_TRIE} data structure and the risk of collateral blocking across shared subnets. Five configurations were evaluated on \texttt{log4} (1~deterministic run per configuration, \texttt{-{}-algo token -{}-rate 5 -{}-burst 20 -{}-ttl 120}), varying the base \texttt{-{}-prefix} and \texttt{-{}-promote-threshold} across disabled aggregation (\texttt{999}), conservative (\texttt{8}), default (\texttt{4}), and aggressive (\texttt{2}) promotion. To distinguish kernel map pressure from re-insertions caused by \texttt{-{}-ttl 120} expirations, the table separates \textbf{Unique Targets} emitted over the execution from the \textbf{total \texttt{BLOCK} Events} recorded in \texttt{audit.jsonl}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.25}
+\caption{Impact of CIDR granularity (\texttt{-{}-prefix}) and promotion threshold (\texttt{-{}-promote-threshold}) on rule compaction and false positive rate (\texttt{log4}, 1~deterministic run, \texttt{-{}-algo token}, \texttt{-{}-rate 5}, \texttt{-{}-burst 20}, \texttt{-{}-ttl 120}).}
+\label{tab:bateria3_granularidade}
+\makebox[\textwidth][c]{%
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}rrrrrrrrr@{}}
+\toprule
+\textbf{Configuration} & \textbf{Targets ($\Delta$)} & \textbf{Blocks} & \textbf{Drops (\%)} & \textbf{TP} & \textbf{FN} & \textbf{FP} & \textbf{Prec.} & \textbf{Recall} & \textbf{FPR} \\
+\midrule
+\texttt{-{}-prefix 32 -{}-promote-threshold 999} & 3,226 (0.00\%)  & 3,878 & 10,276 (23.23\%) & 3,206 & 491 & 20 & 99.38\% & 86.72\% & 0.18\% \\
+\texttt{-{}-prefix 32 -{}-promote-threshold 8}   & 3,006 (-6.82\%) & 3,598 & 10,583 (23.93\%) & 3,208 & 489 & 22 & 99.32\% & 86.77\% & 0.20\% \\
+\texttt{-{}-prefix 32 -{}-promote-threshold 4}   & 2,990 (-7.32\%) & 3,583 & 10,608 (23.98\%) & 3,208 & 489 & 23 & 99.29\% & 86.77\% & 0.21\% \\
+\texttt{-{}-prefix 24 -{}-promote-threshold 4}   & 2,990 (-7.32\%) & 3,583 & 10,608 (23.98\%) & 3,208 & 489 & 23 & 99.29\% & 86.77\% & 0.21\% \\
+\texttt{-{}-prefix 32 -{}-promote-threshold 2}   & 3,042 (-5.70\%) & 3,641 & 10,639 (24.05\%) & 3,209 & 488 & 31 & 99.04\% & 86.80\% & 0.28\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Among the evaluated thresholds ($2$, $4$, $8$, and no aggregation), the \texttt{-{}-promote-threshold 4} configuration achieved the best rule compaction: promoting $5$ \texttt{/24} subnets ($12$ \texttt{distributed\_subnet\_24} events) reduced total unique targets by \textbf{7.32\%} ($3,226 \rightarrow 2,990$) and \texttt{BLOCK} events by \textbf{7.61\%} ($3,878 \rightarrow 3,583$), increasing total packet drops by $+332$ packets ($10,276 \rightarrow 10,608$) and true positives from $3,206$ to $3,208$, with an increase of only $3$ false positives ($\text{FPR}$ rising from $0.18\%$ to \textbf{0.21\%}).
+
+Two structural behaviors further stand out in Table~\ref{tab:bateria3_granularidade}:
+
+\begin{itemize}
+    \item \textbf{Equivalence Between \texttt{-{}-prefix 32} and \texttt{-{}-prefix 24} at Threshold $4$:} Both runs yielded identical metrics ($2,990$ unique targets, $3,583$ \texttt{BLOCK} events, and $23$ FPs) because the \texttt{-{}-prefix} option exclusively governs the aggregation key of the volumetric policing layer (\textit{Stage~B}). Because the Token Bucket (\texttt{-{}-rate 5 -{}-burst 20}) triggered zero \texttt{rate\_limit\_exceeded} events under the \texttt{log4} workload (Table~\ref{tab:bateria2_algoritmos}), all blocking decisions were driven by the L7 behavioral layer (\textit{Stage~A}) and the same dynamic promotion to \texttt{/24}.
+    \item \textbf{Effect of Premature Promotion (\texttt{-{}-promote-threshold 2}):} Requiring only $2$ suspicious hosts to promote a \texttt{/24} block triggered $88$ \texttt{distributed\_subnet\_24} events across $69$ distinct subnets. This overly aggressive promotion raised false positives from $20$ to $31$ (\textbf{+55.0\%} relative to the unaggregated baseline and \textbf{+34.8\%} relative to threshold $4$, yielding $\text{FPR} = 0.28\%$) and increased the cumulative number of unique targets emitted over the run ($3,042$ versus $2,990$ at threshold $4$) due to frequent \texttt{/24} rule creation and TTL expiration cycles across the 30-minute trace. These results confirm that excessively low thresholds degrade precision without improving cumulative map compaction.
+\end{itemize}
+
+\section{Experiment 4: Systemic Overhead and Energy Efficiency}
+\label{sec:exp_overhead}
+
+To quantify the computational and energy overhead of XDPraetor relative to the unfiltered Linux networking stack (\textbf{Baseline}) and traditional Netfilter firewalls (\textbf{\texttt{iptables}} with sequential \texttt{INPUT} rules and \textbf{\texttt{nftables}} with an indexed Layer-3 \texttt{set}), the fourth experimental battery subjects all four configurations to continuous burst injection (\texttt{-{}-speed 0}). Using continuous burst mode rather than time-compressed trace pacing prevents the packet generator from sleeping between inter-arrival gaps---which would otherwise leave the NIC driver idle for over 99\% of the run and allow background desktop activity to dominate Intel RAPL package energy readings.
+
+All filtering mechanisms were loaded with the exact set of $3,226$ blocked IPv4 targets identified in the \texttt{log4} evaluation and evaluated across $n = 5$ independent runs under two distinct workload regimes:
+\begin{enumerate}
+    \item \textbf{Mixed Traffic (\texttt{log4} burst, $442,300$ packets/run):} Replays the production traffic mix at full injection speed, where $76.8\%$ of packets belong to unblocked clients requiring extraction of the first $512\,\text{B}$ of HTTP payload in XDP and ring-buffer delivery to \texttt{xdpraetord}.
+    \item \textbf{Pure Attack ($709,200$ packets/run):} Replays exclusively packets originating from the $3,226$ malicious IPv4 addresses ($100\%$ matched by active block rules), isolating steady-state driver-level mitigation performance.
+\end{enumerate}
+
+For each run, we recorded software interrupt CPU utilization (\texttt{\%soft} via \texttt{mpstat}), wall-clock completion delay $T$ ($D = T$), average throughput (pps), Intel RAPL package energy $E$ (Joules), and the resulting Energy-Delay Product ($\text{EDP} = E \times D = E \times T$). Table~\ref{tab:bateria4_overhead} summarizes the results.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.28}
+\caption{Systemic resource utilization and Energy-Delay Product (mean $\pm$ standard deviation across $n = 5$ runs) under continuous burst injection (\texttt{-{}-speed 0}) for mixed traffic ($442,300$ packets/run) and pure attack traffic ($709,200$ packets/run), with $\text{EDP} = E \times T$.}
+\label{tab:bateria4_overhead}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Mechanism} &
+\begin{tabular}[b]{@{}r@{}}\textbf{CPU \texttt{\%soft}}\\\textbf{(\%)}\end{tabular} &
+\begin{tabular}[b]{@{}r@{}}\textbf{Time $T$}\\\textbf{(s)}\end{tabular} &
+\begin{tabular}[b]{@{}r@{}}\textbf{Throughput}\\\textbf{(pps)}\end{tabular} &
+\begin{tabular}[b]{@{}r@{}}\textbf{Energy $E$}\\\textbf{(J)}\end{tabular} &
+\begin{tabular}[b]{@{}r@{}}\textbf{EDP}\\\textbf{($\text{J}\cdot\text{s}$)}\end{tabular} \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Scenario A: Mixed Production Traffic ($442,300$ packets/run; $76.8\%$ L7 payload inspection)}} \\
+\midrule
+Baseline (No Filter)                & $0.60 \pm 0.33$ & $1.52 \pm 0.04$ & 290,631 & $31.26 \pm 1.44$ & $47.62 \pm 3.29$ \\
+\texttt{iptables} ($3,226$ rules)   & $0.55 \pm 0.27$ & $1.46 \pm 0.08$ & 302,643 & $30.42 \pm 1.71$ & $44.56 \pm 5.00$ \\
+\texttt{nftables} (Indexed L3 Set)  & $0.99 \pm 0.25$ & $1.40 \pm 0.04$ & 316,575 & $28.95 \pm 0.92$ & $40.47 \pm 2.22$ \\
+\textbf{XDPraetor (XDP + L7)}       & $3.75 \pm 1.72$ & $2.07 \pm 0.12$ & 213,756 & $46.21 \pm 3.20$ & $95.91 \pm 11.87$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Scenario B: Pure Attack Traffic ($709,200$ packets/run; $100\%$ blocked source IPs)}} \\
+\midrule
+Baseline (No Filter)                & $2.65 \pm 0.28$ & $1.40 \pm 0.07$ & 507,659 & $29.41 \pm 1.76$ & $41.19 \pm 4.52$ \\
+\texttt{iptables} ($3,226$ rules)   & $2.70 \pm 0.21$ & $1.34 \pm 0.06$ & 528,993 & $27.49 \pm 1.01$ & $36.90 \pm 2.99$ \\
+\texttt{nftables} (Indexed L3 Set)  & $2.59 \pm 0.13$ & $1.42 \pm 0.06$ & 498,272 & $28.47 \pm 0.92$ & $40.56 \pm 2.92$ \\
+\textbf{XDPraetor (XDP + L7)}       & $6.23 \pm 1.04$ & $1.90 \pm 0.09$ & 372,784 & $37.51 \pm 1.66$ & $71.47 \pm 6.14$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:bateria4_overhead} quantifies the exact computational and energetic trade-off of online Layer-7 behavioral auditing relative to stateless Layer-3 packet filtering:
+
+\begin{itemize}
+    \item \textbf{Amortized Cost of Online L7 Inspection (Scenario A):} Under mixed traffic, \texttt{iptables} and \texttt{nftables} perform purely static Layer-3 header matching without payload inspection or user-space processing, keeping global \texttt{\%soft} below $1\%$ and sustaining throughput near the Python generator ceiling ($\approx 303\text{--}317\,\text{kpps}$). XDPraetor sustains $213,756\,\text{pps}$ at an amortized processing time of $4.68\,\mu\text{s}$/packet---an overhead of only \textbf{$+1.24\,\mu\text{s}$/packet} above the unfiltered baseline ($3.44\,\mu\text{s}$/packet) to extract $512\,\text{B}$ HTTP samples, stream events through the ring buffer, and evaluate behavioral state in user space, raising global \texttt{\%soft} to $3.75\%$ and EDP to $95.91\,\text{J}\cdot\text{s}$.
+    \item \textbf{Throughput Acceleration Under Pure Mitigation (Scenario B):} When all incoming packets match active \texttt{blocklist} rules, bypassing ring-buffer payload serialization increases XDPraetor's throughput by \textbf{$+74.4\%$} (reaching \textbf{$372,784\,\text{pps}$}) and lowers per-packet latency to $2.68\,\mu\text{s}$---only \textbf{$+0.71\,\mu\text{s}$/packet} above the unfiltered baseline ($1.97\,\mu\text{s}$/packet)---while reducing average package power dissipation slightly below the baseline ($19.72\,\text{W}$ vs.\ $21.05\,\text{W}$). The rise in \texttt{\%soft} from $2.65\%$ (baseline) to $6.23\%$ (XDPraetor) reflects the higher packet-processing rate ($372.8\,\text{kpps}$) concentrating dual \texttt{LPM\_TRIE} lookups and residual ring-buffer draining inside the \texttt{NET\_RX} softirq context.
+    \item \textbf{Architectural Factors Behind Residual Completion Time:} Although XDPraetor achieves sub-microsecond incremental mitigation cost ($+0.71\,\mu\text{s}$/packet), its total completion time ($1.90\,\text{s}$ vs.\ $1.34\text{--}1.42\,\text{s}$) and EDP ($71.47\,\text{J}\cdot\text{s}$ vs.\ $36.90\text{--}40.56\,\text{J}\cdot\text{s}$) remain higher than stateless Layer-3 Netfilter filters due to three testbed characteristics: (i)~the Python \texttt{AF\_PACKET} loop caps injection at $\approx 500\text{--}530\,\text{kpps}$, preventing RX queue saturation where pre-\texttt{sk\_buff} dropping yields maximum advantage (and allowing early Netfilter drops to save outbound TCP RST generation relative to the unfiltered stack); (ii)~on virtual \texttt{veth} pairs, \texttt{sock.send()} executes the peer XDP hook synchronously across two \texttt{LPM\_TRIE} lookups (\texttt{allowlist} and \texttt{blocklist}) and \texttt{PERCPU} counter updates; and (iii)~\texttt{xdpraetord} remains active in user space managing TTL expiration timers and draining residual warm-up events.
+\end{itemize}
+%==============================================================================
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+\section{Summary of Contributions}
+
+This work presented the design, theoretical foundation, prototype implementation, and empirical validation of XDPraetor, a lightweight Layer-3 through Layer-7 (L3--L7) network auditing and access control system for Linux servers built upon eBPF and the eXpress Data Path (XDP). Rather than incurring the heavy per-request socket termination and context-switching costs of full user-space proxies or packet-capture pipelines, XDPraetor achieves low-overhead application-aware auditing by decoupling driver-level packet enforcement from stateful user-space analytics across a Dual-Plane architecture:
+
+\begin{itemize}
+    \item \textbf{Lockless In-Kernel Data Plane with Fast-Path Bypass:} Implemented in C and compiled to native eBPF bytecode, the XDP hook (\texttt{xdpraetor\_inspect}) performs lockless per-CPU telemetry accounting (\texttt{PERCPU\_ARRAY}), Longest Prefix Match access control (\texttt{LPM\_TRIE} allowlists and blocklists), and \texttt{LRU\_HASH} fast-path bypassing (\texttt{trusted\_ips}) directly inside the NIC driver prior to \texttt{sk\_buff} allocation, streaming compact flow metadata and 512-byte HTTP header samples via a fail-open \texttt{BPF\_MAP\_TYPE\_RINGBUF}.
+
+    \item \textbf{Hybrid L3--L7 User-Space Control Plane (\texttt{xdpraetord}):} Implemented in C++17 over \texttt{libbpf}, the daemon fuses deterministic $O(1)$ volumetric rate policing (\textit{Token Bucket}, \textit{Fixed Window}, and \textit{Sliding Window}) with lightweight HTTP behavioral scoring---incorporating static asset ratios, \texttt{/robots.txt} and expensive endpoint correlation, inter-arrival periodicity, and a 600~ms CAPTCHA asset-rendering grace period---while persisting structured \texttt{.jsonl} audit trails and exposing an interactive administrative CLI.
+
+    \item \textbf{Empirical Validation on Production Repository Traces:} Evaluated across three production IPv4 access log slices from the UFRGS LUME digital repository (\texttt{log3}, \texttt{log4}, and \texttt{log5}), XDPraetor achieved Precision above 99.24\% in all scenarios (up to 99.54\%), F1-Scores up to 98.29\% on short windows and 97.20\% on the full 120-minute workload, False Positive Rates between 0.13\% and 0.36\%, and zero collateral blocks against verified search-engine crawlers. Extending rule retention from 120~s to 400~s on the 120-minute trace increased driver-level discards to 41,171~packets (26.82\%) without adding false positives, while hierarchical CIDR promotion at \texttt{-{}-promote-threshold 4} reduced unique blocked targets by 7.32\% (and cumulative \texttt{BLOCK} rule insertions by 7.61\%) with an FPR of 0.21\%.
+
+    \item \textbf{Quantification of Systemic and Energetic Trade-Offs:} Benchmarked under continuous burst injection against the unfiltered Linux stack, \texttt{iptables}, and \texttt{nftables}, XDPraetor quantified the exact cost of coupling driver-level filtering with user-space HTTP inspection. Although streaming 512-byte payloads introduces higher soft-interrupt CPU and energy usage than stateless L3-only Netfilter rules, XDPraetor sustained 372,784~pps under active mitigation (+74.4\% throughput gain over the 213,756~pps mixed-inspection regime) at an amortized overhead of only $+0.71~\mu\text{s}$/packet under pure mitigation and $+1.24~\mu\text{s}$/packet under mixed Layer-7 inspection, demonstrating that continuous application-aware auditing can operate at the driver boundary with bounded, predictable resource costs.
+\end{itemize}
+
+\section{Limitations and Future Work}
+
+While the experimental evaluation validates the architectural feasibility and classification accuracy of XDPraetor, several technical limitations identified during development and testing point to promising directions for future research:
+
+\begin{itemize}
+    \item \textbf{IPv6 Packet Analysis and Dual-Stack Support:} The current XDPraetor prototype parses, audits, and enforces rules exclusively over IPv4 traffic; incoming IPv6 frames bypass inspection and proceed directly to the kernel networking stack via \texttt{XDP\_PASS}. Extending the eBPF header parser to handle \texttt{ETH\_P\_IPV6} and extension headers, resizing the \texttt{LPM\_TRIE} maps and \texttt{trusted\_ips} fast-path cache to 128-bit keys, and adapting user-space behavioral tracking to support \texttt{/64} subnet prefix aggregation constitute essential future work for protecting dual-stack academic and cloud infrastructures.
+
+    \item \textbf{Multi-Gigabit Physical NIC Evaluation:} In the virtual \texttt{veth} testbed, packet injection via Python raw sockets capped throughput at approximately 500--530~kpps, below the saturation threshold of modern kernel receive queues. Deploying XDPraetor on physical 10/25/100~GbE NICs equipped with hardware Receive Side Scaling (RSS) queues and native line-rate traffic generators (such as \texttt{pktgen} or DPDK) will enable direct measurement of pre-\texttt{sk\_buff} CPU and Energy-Delay Product gains under full RX ring saturation.
+
+    \item \textbf{Encrypted HTTPS Payload Visibility:} Because XDP inspects raw Ethernet frames prior to transport-layer decryption, HTTP behavioral scoring currently operates on plaintext traffic or behind a TLS-terminating reverse proxy. Future extensions can incorporate eBPF \texttt{uprobes} attached to user-space TLS libraries (such as OpenSSL \texttt{SSL\_read}) or Kernel TLS (\texttt{kTLS}) hooks to extract behavioral HTTP features transparently on encrypted sessions without sacrificing driver-level IP/CIDR enforcement.
+
+    \item \textbf{Volumetric Ablation and Adaptive Threshold Tuning:} Conducting controlled ablation experiments that isolate pure L3/L4 rate-limiting from L7 behavioral scoring will further clarify per-algorithm sensitivity under synthetic transport floods, while dynamically adapting rate limits and TTL timers to diurnal traffic load variations can reduce manual parameter calibration in production deployments.
+
+    \item \textbf{Mitigation of Single-Shot Rotating Proxies:} Reactive host-level inspection requires at least $k \approx 2$ packets (such as connection initiation plus HTTP payload inspection or consecutive request correlation) to establish behavioral evidence before inserting a \texttt{/32} drop rule, leaving single-request rotating proxies ($N = 1$) unblocked on their sole packet. Integrating asynchronous Autonomous System Number (ASN) reputation priors or cross-subnet behavioral clustering in user space could preemptively contain distributed single-shot scraping campaigns.
+\end{itemize}
+
+Overall, the results obtained in this thesis confirm that combining programmable driver-level packet filtering via eBPF/XDP with lightweight user-space behavioral analytics provides a practical, open-source, and resource-efficient foundation for real-time network auditing and automated traffic mitigation on commodity Linux servers.
+
+%------------------------------------------------------------------------------
+% References (ABNT author-date style)
+%------------------------------------------------------------------------------
+\bibliographystyle{abntex2-alf}
+\bibliography{tg2}
+
+\end{document}

@@ -1,0 +1,60 @@
+\babel@toc {english}{}\relax 
+\babel@toc {brazilian}{}\relax 
+\babel@toc {english}{}\relax 
+\babel@toc {brazilian}{}\relax 
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{\xspace {}\MakeUppercase []{List of Figures}}{9}{schapter.5}%
+\contentsline {chapter}{\xspace {}\MakeUppercase []{List of Tables}}{10}{schapter.6}%
+\contentsline {chapter}{\xspace {}\MakeUppercase []{List of Abbreviations and Acronyms}}{11}{schapter.7}%
+\contentsline {chapter}{1~\MakeUppercase []{Introduction}}{13}{chapter.CHAPTER.1}%
+\contentsline {section}{\numberline {1.1}Contextualization}{13}{section.CHAPTER.1.1}%
+\contentsline {section}{\numberline {1.2}Motivation}{14}{section.CHAPTER.1.2}%
+\contentsline {section}{\numberline {1.3}Objectives}{15}{section.CHAPTER.1.3}%
+\contentsline {section}{\numberline {1.4}Thesis Organization}{16}{section.CHAPTER.1.4}%
+\contentsline {chapter}{2~\MakeUppercase []{Theoretical Foundation}}{17}{chapter.CHAPTER.2}%
+\contentsline {section}{\numberline {2.1}The Linux Networking Subsystem and Performance Bottlenecks}{17}{section.CHAPTER.2.1}%
+\contentsline {section}{\numberline {2.2}Extended Berkeley Packet Filter (eBPF) Architecture}{19}{section.CHAPTER.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Static Verification and JIT Compilation}{19}{subsection.CHAPTER.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Lockless Shared Memory Maps}{20}{subsection.CHAPTER.2.2.2}%
+\contentsline {section}{\numberline {2.3}The eXpress Data Path (XDP)}{20}{section.CHAPTER.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Operating Modes}{21}{subsection.CHAPTER.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Action and Verdict Codes}{22}{subsection.CHAPTER.2.3.2}%
+\contentsline {section}{\numberline {2.4}Automated Web Traffic Characterization and Mitigation}{23}{section.CHAPTER.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Taxonomy and Behavioral Signatures of Web Bots}{23}{subsection.CHAPTER.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Reactive Defenses and Upper-Layer Bottlenecks}{24}{subsection.CHAPTER.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Graduated Data-Plane Mitigation}{25}{subsection.CHAPTER.2.4.3}%
+\contentsline {section}{\numberline {2.5}Traffic Policing and Rate-Limiting Strategies}{26}{section.CHAPTER.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Fixed Window Counter}{26}{subsection.CHAPTER.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Token Bucket Algorithm}{27}{subsection.CHAPTER.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Leaky Bucket Algorithm}{27}{subsection.CHAPTER.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.4}Sliding Window Counter}{28}{subsection.CHAPTER.2.5.4}%
+\contentsline {section}{\numberline {2.6}IP Address Aggregation and Prefix Matching}{29}{section.CHAPTER.2.6}%
+\contentsline {chapter}{3~\MakeUppercase []{Related Work}}{31}{chapter.CHAPTER.3}%
+\contentsline {section}{\numberline {3.1}eBPF-Based Auditing and Telemetry Systems}{31}{section.CHAPTER.3.1}%
+\contentsline {section}{\numberline {3.2}Data-Plane Traffic Filtering and Bot Mitigation Architectures}{32}{section.CHAPTER.3.2}%
+\contentsline {section}{\numberline {3.3}Comparative Analysis and Research Gap}{33}{section.CHAPTER.3.3}%
+\contentsline {chapter}{4~\MakeUppercase []{The XDPraetor System}}{35}{chapter.CHAPTER.4}%
+\contentsline {section}{\numberline {4.1}Overview and Dual-Plane Architecture}{35}{section.CHAPTER.4.1}%
+\contentsline {section}{\numberline {4.2}The Kernel Data Plane}{37}{section.CHAPTER.4.2}%
+\contentsline {section}{\numberline {4.3}The User-Space Control Plane}{39}{section.CHAPTER.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Event Ingestion and Stateful Volumetric Policing}{40}{subsection.CHAPTER.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Hybrid L7 HTTP Behavioral Scoring and Fast-Path Management}{41}{subsection.CHAPTER.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Hierarchical CIDR Aggregation and Rule Lifecycle}{42}{subsection.CHAPTER.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Daemon Initialization and Configuration Examples}{44}{subsection.CHAPTER.4.3.4}%
+\contentsline {section}{\numberline {4.4}Structured Audit Trail and Observability}{45}{section.CHAPTER.4.4}%
+\contentsline {section}{\numberline {4.5}Runtime Administration and Interactive CLI}{46}{section.CHAPTER.4.5}%
+\contentsline {chapter}{5~\MakeUppercase []{Implementation and Experimental Validation}}{47}{chapter.CHAPTER.5}%
+\contentsline {section}{\numberline {5.1}Prototype Implementation and Toolchain}{47}{section.CHAPTER.5.1}%
+\contentsline {section}{\numberline {5.2}Experimental Methodology and Testbed}{48}{section.CHAPTER.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Isolated Network Namespace Testbed}{48}{subsection.CHAPTER.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Production Workload and Offline Ground-Truth Labeling}{48}{subsection.CHAPTER.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}End-to-End Replay and Evaluation Pipeline}{51}{subsection.CHAPTER.5.2.3}%
+\contentsline {subsection}{\numberline {5.2.4}Evaluation Metrics}{52}{subsection.CHAPTER.5.2.4}%
+\contentsline {section}{\numberline {5.3}Experiment 1: Detection Efficacy, Temporal Scale, and TTL Retention}{53}{section.CHAPTER.5.3}%
+\contentsline {section}{\numberline {5.4}Experiment 2: Volumetric Policing Algorithms Comparison}{55}{section.CHAPTER.5.4}%
+\contentsline {section}{\numberline {5.5}Experiment 3: CIDR Prefix Aggregation and Promotion Thresholds}{56}{section.CHAPTER.5.5}%
+\contentsline {section}{\numberline {5.6}Experiment 4: Systemic Overhead and Energy Efficiency}{57}{section.CHAPTER.5.6}%
+\contentsline {chapter}{6~\MakeUppercase []{Conclusion}}{60}{chapter.CHAPTER.6}%
+\contentsline {section}{\numberline {6.1}Summary of Contributions}{60}{section.CHAPTER.6.1}%
+\contentsline {section}{\numberline {6.2}Limitations and Future Work}{61}{section.CHAPTER.6.2}%
+\contentsline {chapter}{\xspace {}\MakeUppercase []{References}}{63}{schapter.8}%

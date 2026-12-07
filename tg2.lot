@@ -1,0 +1,29 @@
+\babel@toc {english}{}\relax 
+\babel@toc {brazilian}{}\relax 
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\babel@toc {brazilian}{}\relax 
+\addvspace {10\p@ }
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparison of automated web traffic mitigation paradigms across network layers.}}{26}{table.caption.2}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Comparison of classical traffic policing algorithms for user-space Control Planes paired with eBPF/XDP (per-key state sizes reflect unpadded C++ structures).}}{28}{table.caption.3}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Architectural comparison between XDPraetor and state-of-the-art auditing and mitigation systems.}}{33}{table.caption.4}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Summary of eBPF maps used in the XDPraetor Data Plane.}}{39}{table.caption.6}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Available command-line initialization parameters for \texttt {xdpraetord}.}}{44}{table.caption.9}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Offline ground-truth classification taxonomy and binary evaluation mapping.}}{50}{table.caption.10}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Detection and mitigation efficacy of XDPraetor across different time windows and TTL values (1~deterministic run per scenario, \texttt {-{}-algo token}, \texttt {-{}-prefix 32}, \texttt {-{}-rate 5}, \texttt {-{}-burst 20}, \texttt {-{}-promote-threshold 999}).}}{53}{table.caption.11}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Comparison of volumetric policing algorithms over \texttt {log4} (30 min, 1~deterministic run per algorithm, \texttt {-{}-prefix 32}, \texttt {-{}-rate 5}, \texttt {-{}-ttl 120}; \texttt {-{}-burst 20} for Token Bucket, \texttt {-{}-window 1} for Fixed/Sliding Window).}}{55}{table.caption.12}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Impact of CIDR granularity (\texttt {-{}-prefix}) and promotion threshold (\texttt {-{}-promote-threshold}) on rule compaction and false positive rate (\texttt {log4}, 1~deterministic run, \texttt {-{}-algo token}, \texttt {-{}-rate 5}, \texttt {-{}-burst 20}, \texttt {-{}-ttl 120}).}}{56}{table.caption.13}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Systemic resource utilization and Energy-Delay Product (mean $\pm $ standard deviation across $n = 5$ runs) under continuous burst injection (\texttt {-{}-speed 0}) for mixed traffic ($442,300$ packets/run) and pure attack traffic ($709,200$ packets/run), with $\text {EDP} = E \times T$.}}{58}{table.caption.14}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

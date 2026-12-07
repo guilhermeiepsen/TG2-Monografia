@@ -1,0 +1,23 @@
+\babel@toc {english}{}\relax 
+\babel@toc {brazilian}{}\relax 
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\babel@toc {brazilian}{}\relax 
+\addvspace {10\p@ }
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces The eXpress Data Path (XDP) architecture integration within the Linux kernel.}}{21}{figure.caption.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces The XDPraetor system architecture, illustrating the Hardware/Driver tier, the eBPF/XDP Kernel Data Plane, and the user-space Control Plane.}}{36}{figure.caption.5}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Low-level packet inspection pipeline, fail-open ring buffer streaming, and asynchronous map update loop between the XDP Data Plane and \texttt {xdpraetord}.}}{40}{figure.caption.7}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Flowchart of base prefix selection, hierarchical CIDR promotion (\texttt {/32} $\rightarrow $ \texttt {/24} $\rightarrow $ \texttt {/16}), allowlist overlap verification, and asynchronous TTL expiration.}}{43}{figure.caption.8}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
